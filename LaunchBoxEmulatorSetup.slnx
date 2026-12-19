@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="VERSION" />
+    <File Path="LICENSE" />
+    <File Path="settings.json" />
+  </Folder>
+  <Project Path="EmulatorSetup.Core/EmulatorSetup.Core.csproj" />
+  <Project Path="EmulatorSetup.UI/EmulatorSetup.UI.csproj" />
+  <Project Path="EmulatorSetup.Plugin/EmulatorSetup.Plugin.csproj" />
+  <Project Path="EmulatorSetup.CLI/EmulatorSetup.CLI.csproj" />
+  <Project Path="EmulatorSetup.Tests/EmulatorSetup.Tests.csproj" />
+</Solution>

@@ -1,0 +1,82 @@
+## =========================
+## .NET / Visual Studio
+## =========================
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+build/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VS Code
+.idea/
+*.sln.iml
+.vscode/
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# MSBuild
+*.binlog
+*.pdb
+
+# Test Results
+[Tt]est[Rr]esult*/
+TestResults/
+
+# Coverage
+*.coverage
+*.coveragexml
+CodeCoverage/
+
+# Publish output
+publish/
+*.publishproj
+
+# Test output
+testout/
+
+# Temporary files
+~$*
+*~
+*.tmp
+*.temp
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.bak.reg
+
+# Dotnet local tools
+.dotnet/
+
+# Generated lock files
+project.lock.json
+project.fragment.lock.json
+
+# opencode
+.opencode/

@@ -1,0 +1,129 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_run:
+    workflows: ["Auto Version Tag from PR Title"]
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  build:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore NuGet Packages
+        run: dotnet restore LaunchBoxEmulatorSetup.slnx
+
+      - name: Extract version from tag
+        id: vars
+        shell: powershell
+        run: |
+          if ("${{ github.event_name }}" -eq "push") {
+            $version = "${env:GITHUB_REF_NAME}"
+          } else {
+            git fetch --tags
+            $version = git describe --tags --abbrev=0
+          }
+          echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+          echo "BUILD_VERSION=$($version.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+
+      - name: Build Solution (Release)
+        run: dotnet build LaunchBoxEmulatorSetup.slnx -c Release --no-restore /p:GitVersion=${{ steps.vars.outputs.BUILD_VERSION }}
+
+      - name: Create package folder structure
+        shell: cmd
+        run: |
+          mkdir package
+          mkdir "package\Gamebox Emulator Setup"
+
+      - name: Copy required binaries
+        shell: cmd
+        run: |
+          copy build\Release\EmulatorSetup.Plugin.dll "package\Gamebox Emulator Setup\"
+          copy build\Release\EmulatorSetup.Plugin.dll.config "package\Gamebox Emulator Setup\"
+          copy build\Release\EmulatorSetup.Core.dll "package\Gamebox Emulator Setup\"
+          copy build\Release\EmulatorSetup.UI.dll "package\Gamebox Emulator Setup\"
+          copy build\Release\EmulatorSetup.CLI.exe "package\Gamebox Emulator Setup\"
+          copy build\Release\EmulatorSetup.CLI.exe.config "package\Gamebox Emulator Setup\"
+          copy build\Release\Newtonsoft.Json.dll "package\Gamebox Emulator Setup\"
+          copy settings.json "package\Gamebox Emulator Setup\"
+
+      - name: Copy content folders
+        shell: cmd
+        run: |
+          xcopy build\Release\Locales "package\Gamebox Emulator Setup\Locales\" /E /I /Y
+          xcopy build\Release\Templates "package\Gamebox Emulator Setup\Templates\" /E /I /Y
+          xcopy Images "package\Gamebox Emulator Setup\Images\" /E /I /Y
+
+      - name: Create ZIP with version
+        shell: powershell
+        run: |
+          $zipName = "launchbox-emulator-setup-plugin-${{ steps.vars.outputs.VERSION }}.zip"
+          Compress-Archive -Path package\* -DestinationPath $zipName
+
+      - name: Generate Changelog
+        id: changelog
+        uses: mikepenz/release-changelog-builder-action@v4
+        with:
+          configurationJson: |
+            {
+              "pr_template": "- #{{TITLE}} (##{{NUMBER}})",
+              "categories": [
+                {
+                  "title": "Breaking / New Version",
+                  "rules": [
+                    { "pattern": "^breaking", "on_property": "title" },
+                    { "pattern": "^version", "on_property": "title" }
+                  ]
+                },
+                {
+                  "title": "Features",
+                  "rules": [
+                    { "pattern": "^feat", "on_property": "title" }
+                  ]
+                },
+                {
+                  "title": "Fixes",
+                  "rules": [
+                    { "pattern": "^fix", "on_property": "title" },
+                    { "pattern": "^bug", "on_property": "title" }
+                  ]
+                },
+                {
+                  "title": "Maintenance",
+                  "rules": [
+                    { "pattern": "^refactor", "on_property": "title" },
+                    { "pattern": "^chore", "on_property": "title" }
+                  ]
+                }
+              ]
+            }
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.vars.outputs.VERSION }}
+          body: ${{ steps.changelog.outputs.changelog }}
+          files: launchbox-emulator-setup-plugin-${{ steps.vars.outputs.VERSION }}.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,374 @@
+# LaunchBox Gamebox Emulator Setup Plugin
+
+![CI](https://github.com/phscezario/launchbox-emulator-setup-plugin/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/badge/license-GPL--3.0-blue)
+![Platform](https://img.shields.io/badge/platform-LaunchBox-orange)
+![Integration](https://img.shields.io/badge/integration-RomM-green)
+![Version](https://img.shields.io/badge/version-1.0.0-green)
+
+> One owner for emulator configuration in LaunchBox: seed missing configs, repair stale ROM/install paths, keep every user setting and never delete anything.
+
+> Um único responsável pela configuração dos emuladores no LaunchBox: cria configs ausentes, corrige caminhos antigos de ROM/instalação, preserva todas as configurações do usuário e nunca apaga nada.
+
+The plugin replaces the old `_Config\*.bat` / `ConfigEmuladores.bat` scripts. Emulator templates live in the plugin (`Templates\`), not in `_Config`, and are shipped as editable files. When the LaunchBox/ROM folder moves, the next setup run rebases the managed paths in place.
+
+O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templates dos emuladores ficam no plugin (`Templates\`), não mais no `_Config`, e são arquivos editáveis. Quando a pasta do LaunchBox ou das ROMs muda de lugar, a próxima execução do setup reposiciona os caminhos gerenciados sem refazer os arquivos.
+
+---
+
+## English
+
+### Features
+
+- **Two Tools menu entries** inside LaunchBox and Big Box:
+  - **Gamebox: Configure Emulators** — general settings, environment summary, "Dry run" preview, "Run setup" for all active emulators, and "View log".
+  - **Gamebox: Emulators** — lists every known emulator with status, effective ROM root, source and input profile. Clicking an emulator opens its detail window with the resolved paths, per-emulator override, a live preview, **Apply this one**, **Restore template** and **View log**.
+- **Detects what is actually installed**: an emulator is *Active* only when it is registered in LaunchBox (`LaunchBox\Data\Emulators.xml`) **and** its executable exists on disk under `Emuladores\...` (or `Apps\...`). Present-but-unregistered emulators are reported as *Present, not registered* and skipped by default; only an explicit "Apply this one" can configure them.
+- **Automatic rerun on startup**: when `RunOnStartup` is enabled, the full setup runs in the background once LaunchBox finishes starting. Recovery instances (`-recovery`) never run it.
+- **Stale path repair**: existing config files and HKCU registry values are read, and only the managed fields that point at an old location (including legacy `S:\Jogos\ROMS\...` paths) are rebased onto the current roots. Comments, formatting, encoding, BOM, user settings, controls, hotkeys, controller profiles and unrelated keys are left untouched.
+- **Never purges or deletes**: config files that already exist are patched field by field or restored on demand; nothing is removed from disk. Backups of the first change are kept as `<file>.bak` (or `Backups\<emulator>\<file>.bak` for registry files).
+- **Safe writes**: every file is written to a temporary file in the same folder, then moved into place. Existing encodings (UTF-8 with/without BOM, UTF-16, ANSI) are preserved.
+- **Templates are editable**: see `Templates\<emulator>\` in the plugin folder. "Restore template" re-renders a template over a config file (preserving the original as `.bak`).
+- **Bilingual UI**: English and Português (Brasil). `Language: "auto"` follows the system UI culture (`pt*` → `pt-BR`, otherwise `en`); `"en"` and `"pt-BR"` can also be selected in the settings.
+- **Read-only RomM integration**: the plugin reads `RomsPath` from the RomM LaunchBox Integration plugin's `settings.json` and never writes to it.
+
+### ROM root resolution
+
+For each emulator the ROM root is resolved in this order:
+
+1. Per-emulator override `Emulators.<key>.RomsPath`.
+2. Global plugin override `RomsPath`.
+3. RomM plugin `settings.json` → `RomsPath` + `\romm\roms` (when `AdoptRommRomsPath` is `true`, the default).
+4. Inferred from `LaunchBox\Data\Games.xml` `ApplicationPath` values containing `\Roms\romm\roms\`.
+5. Default layout `<LaunchBoxInstallRoot>\Roms\romm\roms`.
+
+The source used (`per-emulator override`, `global setting`, `RomM plugin settings`, `detected` or `default`) is shown in the UI and in reports.
+
+### Input profiles and Visual Pinball
+
+- `InputType` is `gamepad` (default) or `arcade`; a per-emulator `Emulators.<key>.InputType` overrides it when set. Project64 uses it to switch between the N-Rage gamepad plugin and the arcade input plugin.
+- Visual Pinball `Width`/`Height` come from `PinballWidth`/`PinballHeight`; `0` means "use the primary screen". The values are written to `HKCU\SOFTWARE\Visual Pinball\DX9\Player`.
+- VPinMAME is not managed by this plugin; if its ROM path is stale, run VPinMAME's `Setup.exe` manually.
+
+### Supported emulators
+
+| Key | Emulator | Config targets |
+|-----|----------|----------------|
+| `visualpinball` | Visual Pinball | HKCU `SOFTWARE\Visual Pinball\DX9\Player` (Width, Height) |
+| `rpcs3` | RPCS3 (PS3) | `Emuladores\PS3\config\vfs.yml` |
+| `psvita` | Vita3K (PSVita) | `Emuladores\PSVita\portable\config.yml`; seed-only `wrapper.json` |
+| `retroarch` | RetroArch | none (skipped: no managed configuration) |
+| `yuzu` | yuzu (Switch) | `%APPDATA%\yuzu\config\qt-config.ini` and `custom`/`input` files |
+| `teknoparrot` | TeknoParrot (Taito X) | `Emuladores\TaitoX\UserProfiles\*.xml` and related files |
+| `cemu` | Cemu (Wii U) | `Emuladores\WiiU\settings.xml` |
+| `xemu` | xemu (Xbox) | portable `Emuladores\Xbox\xemu.toml` when present, else `%APPDATA%\xemu\xemu\xemu.toml` |
+| `xenia` | Xenia (Xbox 360) | portable `Emuladores\Xbox360\xenia-canary.config.toml` (or with `portable.txt`), else `Documents\Xenia\xenia.config.toml` |
+| `citra` | Citra (3DS) | `%APPDATA%\Citra\config\qt-config.ini` |
+| `dolphin` | Dolphin (GameCube/Wii) | `Documents\Dolphin Emulator\Config\...` |
+| `epsxe` | ePSXe (PS1) | HKCU `Software\epsxe` |
+| `flycast` | Flycast (Dreamcast) | `Emuladores\Dreamcast\emu.cfg` and `Emuladores\Dreamcast\mappings\...` |
+| `fusion` | Kega Fusion (SEGA) | `Emuladores\SEGA\Fusion.ini` + AppCompat layer |
+| `mame` | MAME (Arcade) | `Emuladores\Arcade\mame.ini` and `Emuladores\Arcade\cfg\...` |
+| `melonds` | melonDS (NDS) | `Emuladores\NDS\melonDS.ini` and `_Player2\melonDS.ini` |
+| `oswan` | Oswan (WonderSwan) | `Emuladores\WonderSwan\Oswan.ini` |
+| `pcsx2` | PCSX2 (PS2) | `Emuladores\PS2\inis\PCSX2.ini` |
+| `ppsspp` | PPSSPP (PSP) | `Emuladores\PSP\memstick\PSP\SYSTEM\ppsspp.ini` and `controls.ini` |
+| `project64` | Project64 (N64) | `Emuladores\N64\Config\Project64.cfg`, `NRage.ini`, `Plugin\GFX\GLideN64\GLideN64.ini` |
+| `ssf` | SSF (Sega Saturn) | `Emuladores\SegaSaturn\SSF.ini` |
+| `virtualnes` | VirtuaNES (NES) | `Emuladores\NES\VirtuaNES.ini` |
+| `visualboy` | VisualBoyAdvance-M (GBA) | `%LOCALAPPDATA%\visualboyadvance-m\vbam.ini`, `Emuladores\GBA\vba1.ini`/`vba2.ini` + AppCompat layer |
+| `yabause` | Yabause (Sega Saturn) | `%LOCALAPPDATA%\yabause\yabause.ini` |
+
+Only emulators that are Active by default are touched. The remaining entries activate automatically once LaunchBox registers them and their executable appears.
+
+### What gets patched
+
+| File type | Rule |
+|-----------|------|
+| INI / Qt INI | `key=value` qualified by `[section]`; `\`-delimited path keys are matched by their last component. Missing managed keys are inserted into an existing section. |
+| XML (Cemu, TeknoParrot) | Paired tags qualified by their full element path; only text of matched elements changes. |
+| YAML (Vita3K, RPCS3) | `key: value`; existing values are patched in place. |
+| TOML (xemu, Xenia) | `key = value`, keeping quotes and trailing comments. |
+| `.reg` templates | Values whose data contains a token are patched; root missing → whole template seeded; root exists → only managed token-bearing values patched and AppCompat layers merged. |
+| Project64 | `Controller Dll` / `Controller Dll Ver` lines are managed; switching to arcade removes a stale gamepad `Controller Dll` line. |
+
+Seed-only files (like Vita3K's `wrapper.json`) are created only when absent and never modified afterwards. Existing non-managed lines and values are never rewritten.
+
+### Installation
+
+1. Close LaunchBox.
+2. Deploy the Release build into `LaunchBox\Plugins\Gamebox Emulator Setup`:
+
+   ```powershell
+   .\scripts\Deploy-Plugin.ps1
+   ```
+
+   Or pass a custom folder: `.\scripts\Deploy-Plugin.ps1 -PluginDir 'C:\LaunchBox\Plugins\Gamebox Emulator Setup'`.
+
+   The script copies the plugin binaries, `EmulatorSetup.CLI.exe`, `Locales`, `Templates` and `Images`, backs up the previous binaries/templates in the plugin folder, and seeds a default `settings.json` only when none exists. It never overwrites `settings.json`, `Logs` or `Backups`.
+
+3. Start LaunchBox. The Tools menu now contains **Gamebox: Configure Emulators** and **Gamebox: Emulators**.
+4. Open **Gamebox: Configure Emulators**, review the environment summary and run **Dry run** first, then **Run setup**.
+
+Manual install from a release ZIP is the same: extract the `Gamebox Emulator Setup` folder into `LaunchBox\Plugins\`.
+
+### Settings
+
+`settings.json` lives inside `LaunchBox\Plugins\Gamebox Emulator Setup\`.
+
+```json
+{
+  "InputType": "gamepad",
+  "PinballWidth": 0,
+  "PinballHeight": 0,
+  "RunOnStartup": true,
+  "AdoptRommRomsPath": true,
+  "RomsPath": "",
+  "Language": "auto",
+  "Emulators": {
+    "teknoparrot": {
+      "RomsPath": "D:\\Roms\\TaitoX",
+      "InputType": "arcade"
+    }
+  }
+}
+```
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `InputType` | `gamepad` | `gamepad` or `arcade`; invalid values fall back to `gamepad`. |
+| `PinballWidth` / `PinballHeight` | `0` | Visual Pinball resolution; `0` uses the primary screen. |
+| `RunOnStartup` | `true` | Run the full setup once after LaunchBox starts. |
+| `AdoptRommRomsPath` | `true` | Use the RomM plugin `RomsPath` + `\romm\roms` when no override is set. |
+| `RomsPath` | `""` | Global ROM root override. |
+| `Language` | `auto` | `auto`, `en` or `pt-BR`. |
+| `Emulators` | `{}` | Per-emulator overrides: `RomsPath`, `InputType`. |
+
+See [`settings.example.json`](settings.example.json).
+
+### Templates and tokens
+
+Templates live in `Templates\<emulator>\...` and mirror the target files' relative locations. They are UTF-8 text files with the following tokens:
+
+| Token | Replaced with |
+|-------|---------------|
+| `{{InstallRoot}}` | LaunchBox install root (backslashes) |
+| `{{InstallRootSlash}}` | Install root with forward slashes |
+| `{{InstallRootEscaped}}` | Install root with escaped backslashes (`\\`) |
+| `{{RomRoot}}` | Resolved ROM root (backslashes) |
+| `{{RomRootSlash}}` | Resolved ROM root with forward slashes |
+| `{{RomRootEscaped}}` | Resolved ROM root with escaped backslashes (`\\`) |
+| `{{Platform:Name}}` | Folder name for a LaunchBox platform name (e.g. `Wii U` → `WiiU`) |
+| `{{PinballWidthHex}}` / `{{PinballHeightHex}}` | Visual Pinball width/height as 8-digit hex |
+| `{{Project64Line1}}` / `{{Project64Line2}}` | Project64 controller lines for the selected input profile |
+
+Caches, NAND dumps, `yuzu\keys`, `psvita\sce_pfs-cache`, `telemetry_id`, `window_state.ini`, `get-config.bat` and `wrapper.json` are intentionally not shipped under `Templates`.
+
+### Command line
+
+`EmulatorSetup.CLI.exe` uses the same engine and is useful for diagnostics and automation:
+
+```text
+EmulatorSetup.CLI.exe list   [--root <installRoot>] [--lang <code>]
+EmulatorSetup.CLI.exe detect [--root <installRoot>] [--lang <code>]
+EmulatorSetup.CLI.exe repair [--root <installRoot>] [--emulator <key>]... [--dry-run] [--restore-template] [--lang <code>]
+```
+
+- `--root` overrides the LaunchBox install root (otherwise discovered from the current directory or executable location).
+- `repair --dry-run` is strictly read-only: no files, registry values, backups or logs are written.
+- Repeat `--emulator <key>` to apply only those emulators (allowed for present emulators, even if not registered).
+
+### Repository layout
+
+| Path | Contents |
+|------|----------|
+| `EmulatorSetup.Core` | Engine, catalog, templates/patching, path resolution, registry, reporting, locales |
+| `EmulatorSetup.UI` | WinForms forms (configure, emulator list, emulator detail, log viewer) |
+| `EmulatorSetup.Plugin` | LaunchBox/Big Box plugin entry points, menu items and startup event |
+| `EmulatorSetup.CLI` | Command-line front end |
+| `EmulatorSetup.Tests` | xUnit test suite (net48) |
+| `Templates` | Editable per-emulator templates with tokens |
+| `Images` | `ico.ico` and `ico.png` used by the menu items |
+| `scripts` | `Deploy-Plugin.ps1` |
+| `lib\LaunchBox` | `Unbroken.LaunchBox.Plugins.dll` reference |
+
+### Build and test
+
+Prerequisites: .NET Framework 4.8 developer pack and the .NET SDK (8.0 or newer).
+
+```powershell
+dotnet build LaunchBoxEmulatorSetup.slnx -c Release
+dotnet test EmulatorSetup.Tests\EmulatorSetup.Tests.csproj -c Release
+```
+
+All projects target `net48`; output goes to `build\<Configuration>\`.
+
+### Safety guarantees
+
+- Never deletes files, keys or folders.
+- `--dry-run` / **Dry run** performs no writes at all (including no log directory).
+- Existing files are backed up once, with the original content, to `<file>.bak`; registry backups go to `Backups\<emulator>\`.
+- Restore template requires explicit confirmation and still backs up the current file first.
+- Plugin never writes to the RomM LaunchBox Integration `settings.json`.
+
+### License
+
+GPL-3.0. See [`LICENSE`](LICENSE).
+
+---
+
+## Português
+
+### Funcionalidades
+
+- **Dois itens no menu Tools** do LaunchBox e do Big Box:
+  - **Gamebox: Configurar Emuladores** — configurações gerais, resumo do ambiente, **Simulação** (dry run) sem gravar nada, **Executar setup** para todos os emuladores ativos e **Ver log**.
+  - **Gamebox: Emuladores** — lista todos os emuladores conhecidos com status, raiz de ROM efetiva, origem e perfil de controle. Ao clicar em um emulador abre os detalhes com os caminhos resolvidos, substituição por emulador, pré-visualização ao vivo, **Aplicar somente este**, **Restaurar template** e **Ver log**.
+- **Detecta o que está realmente instalado**: um emulador é *Ativo* somente quando está cadastrado no LaunchBox (`LaunchBox\Data\Emulators.xml`) **e** o executável existe em `Emuladores\...` (ou `Apps\...`). Emuladores presentes mas não cadastrados aparecem como *Presente, não cadastrado* e são ignorados por padrão; apenas "Aplicar somente este" permite configurá-los.
+- **Execução automática na inicialização**: com `RunOnStartup` ativo, o setup completo roda em segundo plano quando o LaunchBox termina de iniciar. Instâncias de recuperação (`-recovery`) nunca executam.
+- **Correção de caminhos antigos**: arquivos de configuração e valores HKCU existentes são lidos, e somente os campos gerenciados que apontam para um local antigo (incluindo caminhos legados `S:\Jogos\ROMS\...`) são reposicionados para as raízes atuais. Comentários, formatação, codificação, BOM, configurações do usuário, controles, atalhos, perfis de controle e chaves não relacionadas permanecem intactos.
+- **Nunca apaga nada**: arquivos existentes são corrigidos campo a campo ou restaurados sob demanda; nada é removido do disco. O backup da primeira alteração fica em `<arquivo>.bak` (ou `Backups\<emulador>\<arquivo>.bak` para arquivos de registro).
+- **Gravação segura**: cada arquivo é escrito em um temporário na mesma pasta e movido para o destino. A codificação existente (UTF-8 com/sem BOM, UTF-16, ANSI) é preservada.
+- **Templates editáveis**: ficam em `Templates\<emulador>\` na pasta do plugin. "Restaurar template" regera o arquivo a partir do template (mantendo o original como `.bak`).
+- **Interface bilíngue**: inglês e português do Brasil. `Language: "auto"` segue a cultura da interface do Windows (`pt*` → `pt-BR`, caso contrário `en`); `"en"` e `"pt-BR"` também podem ser escolhidos nas configurações.
+- **Integração RomM somente leitura**: o plugin lê `RomsPath` do `settings.json` do plugin RomM LaunchBox Integration e nunca grava nesse arquivo.
+
+### Resolução da raiz de ROM
+
+Para cada emulador, a raiz de ROM é resolvida nesta ordem:
+
+1. Substituição por emulador `Emulators.<chave>.RomsPath`.
+2. Substituição global do plugin `RomsPath`.
+3. `settings.json` do plugin RomM → `RomsPath` + `\romm\roms` (quando `AdoptRommRomsPath` é `true`, o padrão).
+4. Inferida de `ApplicationPath` em `LaunchBox\Data\Games.xml` que contenham `\Roms\romm\roms\`.
+5. Layout padrão `<RaizDoLaunchBox>\Roms\romm\roms`.
+
+A origem usada (substituição por emulador, configuração global, configurações do plugin RomM, detectada ou padrão) aparece na interface e nos relatórios.
+
+### Perfis de entrada e Visual Pinball
+
+- `InputType` é `gamepad` (padrão) ou `arcade`; `Emulators.<chave>.InputType` sobrescreve quando definido. O Project64 usa isso para alternar entre o plugin de controle N-Rage e o plugin de entrada arcade.
+- Largura/altura do Visual Pinball vêm de `PinballWidth`/`PinballHeight`; `0` significa "usar a tela principal". Os valores são gravados em `HKCU\SOFTWARE\Visual Pinball\DX9\Player`.
+- O VPinMAME não é gerenciado por este plugin; se o caminho de ROMs dele estiver antigo, execute o `Setup.exe` do VPinMAME manualmente.
+
+### Emuladores suportados
+
+A mesma tabela da seção em inglês vale para as chaves e destinos: `visualpinball`, `rpcs3`, `psvita`, `retroarch` (sem configuração gerenciada), `yuzu`, `teknoparrot`, `cemu`, `xemu`, `xenia`, `citra`, `dolphin`, `epsxe`, `flycast`, `fusion`, `mame`, `melonds`, `oswan`, `pcsx2`, `ppsspp`, `project64`, `ssf`, `virtualnes`, `visualboy` e `yabause`.
+
+Por padrão somente emuladores Ativos são alterados. Os demais passam a ser configurados automaticamente quando o LaunchBox os cadastrar e o executável existir no disco.
+
+### O que é corrigido
+
+| Tipo de arquivo | Regra |
+|-----------------|-------|
+| INI / Qt INI | `chave=valor` qualificado por `[seção]`; chaves de caminho com `\` são reconhecidas pelo último componente. Chaves gerenciadas ausentes são inseridas em uma seção existente. |
+| XML (Cemu, TeknoParrot) | Tags pareadas qualificadas pelo caminho completo do elemento; só o texto dos elementos correspondentes muda. |
+| YAML (Vita3K, RPCS3) | `chave: valor`; valores existentes são corrigidos no lugar. |
+| TOML (xemu, Xenia) | `chave = valor`, preservando aspas e comentários à direita. |
+| Templates `.reg` | Valores cujo dado contém token são corrigidos; chave raiz ausente → todo o template é criado; chave existente → somente valores gerenciados com token são corrigidos e as camadas AppCompat são mescladas. |
+| Project64 | As linhas `Controller Dll` / `Controller Dll Ver` são gerenciadas; ao mudar para arcade, uma linha `Controller Dll` antiga de gamepad é removida. |
+
+Arquivos somente-semeadura (como `wrapper.json` do Vita3K) são criados apenas quando ausentes e nunca modificados depois. Linhas e valores não gerenciados nunca são reescritos.
+
+### Instalação
+
+1. Feche o LaunchBox.
+2. Publique a build Release em `LaunchBox\Plugins\Gamebox Emulator Setup`:
+
+   ```powershell
+   .\scripts\Deploy-Plugin.ps1
+   ```
+
+   Ou informe outra pasta: `.\scripts\Deploy-Plugin.ps1 -PluginDir 'C:\LaunchBox\Plugins\Gamebox Emulator Setup'`.
+
+   O script copia os binários do plugin, `EmulatorSetup.CLI.exe`, `Locales`, `Templates` e `Images`, faz backup dos binários/templates anteriores na pasta do plugin e cria um `settings.json` padrão apenas se ainda não existir. Ele nunca sobrescreve `settings.json`, `Logs` ou `Backups`.
+
+3. Abra o LaunchBox. O menu Tools passa a ter **Gamebox: Configurar Emuladores** e **Gamebox: Emulators** (o texto em inglês) / **Gamebox: Emuladores** conforme o idioma.
+4. Abra **Gamebox: Configurar Emuladores**, confira o resumo do ambiente, use primeiro a **Simulação** e depois **Executar setup**.
+
+A instalação manual pelo ZIP de release é a mesma: extraia a pasta `Gamebox Emulator Setup` em `LaunchBox\Plugins\`.
+
+### Configurações
+
+O `settings.json` fica em `LaunchBox\Plugins\Gamebox Emulator Setup\`.
+
+| Configuração | Padrão | Significado |
+|--------------|--------|-------------|
+| `InputType` | `gamepad` | `gamepad` ou `arcade`; valores inválidos voltam para `gamepad`. |
+| `PinballWidth` / `PinballHeight` | `0` | Resolução do Visual Pinball; `0` usa a tela principal. |
+| `RunOnStartup` | `true` | Executa o setup completo uma vez após iniciar o LaunchBox. |
+| `AdoptRommRomsPath` | `true` | Usa `RomsPath` do plugin RomM + `\romm\roms` quando não há substituição. |
+| `RomsPath` | `""` | Substituição global da raiz de ROM. |
+| `Language` | `auto` | `auto`, `en` ou `pt-BR`. |
+| `Emulators` | `{}` | Substituições por emulador: `RomsPath`, `InputType`. |
+
+Veja [`settings.example.json`](settings.example.json).
+
+### Templates e tokens
+
+Os templates ficam em `Templates\<emulador>\...` e espelham o caminho relativo dos arquivos de destino. São arquivos texto UTF-8 com os tokens:
+
+| Token | Substituído por |
+|-------|-----------------|
+| `{{InstallRoot}}` | Raiz de instalação do LaunchBox (com `\`) |
+| `{{InstallRootSlash}}` | Raiz de instalação com barras normais |
+| `{{InstallRootEscaped}}` | Raiz de instalação com barras escapadas (`\\`) |
+| `{{RomRoot}}` | Raiz de ROM resolvida (com `\`) |
+| `{{RomRootSlash}}` | Raiz de ROM resolvida com barras normais |
+| `{{RomRootEscaped}}` | Raiz de ROM resolvida com barras escapadas (`\\`) |
+| `{{Platform:Name}}` | Nome de pasta para uma plataforma do LaunchBox (ex.: `Wii U` → `WiiU`) |
+| `{{PinballWidthHex}}` / `{{PinballHeightHex}}` | Largura/altura do Visual Pinball em hexadecimal de 8 dígitos |
+| `{{Project64Line1}}` / `{{Project64Line2}}` | Linhas de controle do Project64 para o perfil de entrada escolhido |
+
+Caches, dumps de NAND, `yuzu\keys`, `psvita\sce_pfs-cache`, `telemetry_id`, `window_state.ini`, `get-config.bat` e `wrapper.json` propositalmente não são distribuídos em `Templates`.
+
+### Linha de comando
+
+O `EmulatorSetup.CLI.exe` usa o mesmo motor e serve para diagnóstico e automação:
+
+```text
+EmulatorSetup.CLI.exe list   [--root <raizInstalacao>] [--lang <codigo>]
+EmulatorSetup.CLI.exe detect [--root <raizInstalacao>] [--lang <codigo>]
+EmulatorSetup.CLI.exe repair [--root <raizInstalacao>] [--emulator <chave>]... [--dry-run] [--restore-template] [--lang <codigo>]
+```
+
+- `--root` informa a raiz do LaunchBox (senão é descoberta pelo diretório atual ou pelo local do executável).
+- `repair --dry-run` é estritamente somente leitura: não grava arquivos, registro, backups nem logs.
+- Repita `--emulator <chave>` para aplicar somente esses emuladores (permitido para emuladores presentes, mesmo não cadastrados).
+
+### Estrutura do repositório
+
+| Caminho | Conteúdo |
+|---------|----------|
+| `EmulatorSetup.Core` | Motor, catálogo, templates/correção, resolução de caminhos, registro, relatórios, idiomas |
+| `EmulatorSetup.UI` | Formulários WinForms (configuração, lista, detalhe, visualizador de log) |
+| `EmulatorSetup.Plugin` | Pontos de entrada do plugin LaunchBox/Big Box, menus e evento de inicialização |
+| `EmulatorSetup.CLI` | Interface de linha de comando |
+| `EmulatorSetup.Tests` | Testes xUnit (net48) |
+| `Templates` | Templates editáveis por emulador com tokens |
+| `Images` | `ico.ico` e `ico.png` usados nos itens de menu |
+| `scripts` | `Deploy-Plugin.ps1` |
+| `lib\LaunchBox` | Referência `Unbroken.LaunchBox.Plugins.dll` |
+
+### Compilação e testes
+
+Pré-requisitos: .NET Framework 4.8 developer pack e .NET SDK (8.0 ou superior).
+
+```powershell
+dotnet build LaunchBoxEmulatorSetup.slnx -c Release
+dotnet test EmulatorSetup.Tests\EmulatorSetup.Tests.csproj -c Release
+```
+
+Todos os projetos usam `net48`; a saída vai para `build\<Configuração>\`.
+
+### Garantias de segurança
+
+- Nunca apaga arquivos, chaves ou pastas.
+- `--dry-run` / **Simulação** não grava nada (inclusive não cria a pasta de logs).
+- Arquivos existentes são copiados uma única vez, com o conteúdo original, para `<arquivo>.bak`; backups de registro vão para `Backups\<emulador>\`.
+- Restaurar template exige confirmação explícita e ainda faz backup do arquivo atual antes.
+- O plugin nunca grava no `settings.json` do RomM LaunchBox Integration.
+
+### Licença
+
+GPL-3.0. Veja [`LICENSE`](LICENSE).

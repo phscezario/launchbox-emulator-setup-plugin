@@ -1,0 +1,79 @@
+name: Auto Version in PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited]
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  update-version:
+    if: "!startsWith(github.event.pull_request.title, 'chore:')"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Get latest tag
+        id: get_tag
+        run: |
+          git fetch --tags
+          latest=$(git tag --sort=-v:refname | head -n 1)
+          if [ -z "$latest" ]; then
+            latest="v0.0.0"
+          fi
+          echo "latest=$latest" >> $GITHUB_OUTPUT
+
+      - name: Determine version bump
+        id: bump
+        run: |
+          title="${{ github.event.pull_request.title }}"
+          version=${{ steps.get_tag.outputs.latest }}
+          version=${version#v}
+
+          IFS='.' read -r major minor patch <<< "$version"
+
+          if [[ "$title" == feat:* ]]; then
+            minor=$((minor + 1))
+            patch=0
+          elif [[ "$title" == version:* || "$title" == breaking:* ]]; then
+            major=$((major + 1))
+            minor=0
+            patch=0
+          else
+            patch=$((patch + 1))
+          fi
+
+          new_version="v$major.$minor.$patch"
+          echo "new_version=$new_version" >> $GITHUB_OUTPUT
+
+      - name: Update VERSION file
+        run: |
+          version="${{ steps.bump.outputs.new_version }}"
+          version="${version#v}"
+          echo "$version" > VERSION
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet VERSION; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit and push
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION
+          git commit -m "chore: update VERSION to ${{ steps.bump.outputs.new_version }}"
+          git push

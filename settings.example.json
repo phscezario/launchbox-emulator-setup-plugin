@@ -1,0 +1,15 @@
+{
+  "InputType": "gamepad",
+  "PinballWidth": 0,
+  "PinballHeight": 0,
+  "RunOnStartup": true,
+  "AdoptRommRomsPath": true,
+  "RomsPath": "",
+  "Language": "auto",
+  "Emulators": {
+    "teknoparrot": {
+      "RomsPath": "D:\\Roms\\TaitoX",
+      "InputType": "arcade"
+    }
+  }
+}
