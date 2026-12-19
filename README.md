@@ -4,7 +4,7 @@
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 ![Platform](https://img.shields.io/badge/platform-LaunchBox-orange)
 ![Integration](https://img.shields.io/badge/integration-RomM-green)
-![Version](https://img.shields.io/badge/version-1.0.0-green)
+![Version](https://img.shields.io/badge/version-0.0.1-green)
 
 > One owner for emulator configuration in LaunchBox: seed missing configs, repair stale ROM/install paths, keep every user setting and never delete anything.
 
