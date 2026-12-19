@@ -1,13 +1,11 @@
 name: Build and Release
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_run:
     workflows: ["Auto Version Tag from PR Title"]
     types:
       - completed
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,25 +25,27 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '9.x'
 
-      - name: Restore NuGet Packages
+      - name: Restore
         run: dotnet restore LaunchBoxEmulatorSetup.slnx
 
       - name: Extract version from tag
         id: vars
         shell: powershell
         run: |
-          if ("${{ github.event_name }}" -eq "push") {
-            $version = "${env:GITHUB_REF_NAME}"
-          } else {
-            git fetch --tags
-            $version = git describe --tags --abbrev=0
+          git fetch --tags
+          $version = git describe --tags --abbrev=0 2>$null
+          if (-not $version) {
+            $version = "v" + ((Get-Content VERSION -Raw).Trim())
+          }
+          if ($version -match '^v\d+\.\d+\.\d+$' -and (git tag --list $version)) {
+            git checkout $version
           }
           echo "VERSION=$version" >> $env:GITHUB_OUTPUT
           echo "BUILD_VERSION=$($version.TrimStart('v'))" >> $env:GITHUB_OUTPUT
 
-      - name: Build Solution (Release)
+      - name: Build
         run: dotnet build LaunchBoxEmulatorSetup.slnx -c Release --no-restore /p:GitVersion=${{ steps.vars.outputs.BUILD_VERSION }}
 
       - name: Create package folder structure
