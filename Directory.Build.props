@@ -14,7 +14,7 @@
     </ReadLinesFromFile>
     <PropertyGroup>
       <GitVersion Condition="'@(VersionLines)' != ''">@(VersionLines)</GitVersion>
-      <GitVersion Condition="'$(GitVersion)' == ''">1.0.0</GitVersion>
+      <GitVersion Condition="'$(GitVersion)' == ''">0.0.1</GitVersion>
     </PropertyGroup>
     <ItemGroup>
       <AssemblyAttributes Include="System.Reflection.AssemblyVersionAttribute">
