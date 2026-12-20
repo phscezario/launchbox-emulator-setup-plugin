@@ -54,6 +54,7 @@ namespace EmulatorSetup.UI
 
             Controls.Add(root);
             Load += (s, e) => LoadLog();
+            UiKit.ConfigureForm(this);
         }
 
         private void LoadLog()

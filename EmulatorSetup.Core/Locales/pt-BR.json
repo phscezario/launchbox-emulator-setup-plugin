@@ -1,7 +1,7 @@
 {
   "Language": "Português (Brasil)",
   "Strings": {
-    "menu.configure": "Gamebox: Configurar Emuladores",
+    "menu.configure": "Gamebox: Configurações",
     "menu.emulators": "Gamebox: Emuladores",
     "menu.tools": "Gamebox: Ferramentas",
 
@@ -156,7 +156,7 @@
     "input.gamepad": "Gamepad",
     "input.arcade": "Arcade",
 
-    "form.configure.title": "Gamebox — Configuração dos Emuladores",
+    "form.configure.title": "Gamebox — Configurações",
     "form.emulators.title": "Gamebox — Emuladores",
     "form.detail.title": "Gamebox — {0}",
     "form.log.title": "Gamebox — Log de Configuração",

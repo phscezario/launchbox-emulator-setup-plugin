@@ -47,6 +47,7 @@ namespace EmulatorSetup.UI
             BuildUi();
             LoadSettingsIntoControls();
             RefreshEnvironment();
+            UiKit.ConfigureForm(this);
         }
 
         private void BuildUi()
@@ -102,7 +103,7 @@ namespace EmulatorSetup.UI
             };
             var grid = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 2,

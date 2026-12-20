@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace EmulatorSetup.UI
@@ -8,6 +9,184 @@ namespace EmulatorSetup.UI
     internal static class UiKit
     {
         public static readonly Font MonoFont = new Font("Consolas", 9f);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ShowScrollBar(IntPtr hWnd, int wBar, [MarshalAs(UnmanagedType.Bool)] bool bShow);
+
+        /// <summary>
+        /// Enables per-DPI scaling for code-built forms. Sizes use 96 DPI
+        /// logical pixels and are scaled once by WinForms on load.
+        /// </summary>
+        public static void ConfigureForm(Form form)
+        {
+            form.AutoScaleDimensions = new SizeF(96F, 96F);
+            form.AutoScaleMode = AutoScaleMode.Dpi;
+            TrackAutoSizedGroups(form);
+        }
+
+        /// <summary>
+        /// Measures headers and cell contents and fits the columns to the
+        /// ListView width. ListView column widths are not DPI-scaled by
+        /// WinForms, so fixed widths truncate text at higher scale factors.
+        /// </summary>
+        public static void FitListColumns(ListView list, int stretchColumn)
+        {
+            if (list == null || list.Columns.Count == 0)
+            {
+                return;
+            }
+
+            var clientWidth = list.ClientSize.Width;
+            if (clientWidth <= 10)
+            {
+                return;
+            }
+
+            var count = list.Columns.Count;
+            var font = list.Font;
+            var padding = Math.Max(16, font.Height);
+            var minimum = new int[count];
+            var required = new int[count];
+            var totalMinimum = 0;
+            var totalRequired = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var header = list.Columns[i].Text ?? string.Empty;
+                minimum[i] = TextRenderer.MeasureText(header, font).Width + padding;
+                required[i] = minimum[i];
+                foreach (ListViewItem item in list.Items)
+                {
+                    var text = i < item.SubItems.Count ? item.SubItems[i].Text : string.Empty;
+                    required[i] = Math.Max(required[i], TextRenderer.MeasureText(text ?? string.Empty, font).Width + padding);
+                }
+
+                totalMinimum += minimum[i];
+                totalRequired += required[i];
+            }
+
+            var available = clientWidth - 4;
+            if (available <= 0)
+            {
+                return;
+            }
+
+            var widths = new int[count];
+            if (totalRequired <= available)
+            {
+                Array.Copy(required, widths, count);
+                widths[Math.Min(Math.Max(stretchColumn, 0), count - 1)] += available - totalRequired;
+            }
+            else if (totalMinimum >= available)
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    widths[i] = Math.Max(1, (int)Math.Floor((double)available * minimum[i] / totalMinimum));
+                }
+            }
+            else
+            {
+                var extra = available - totalMinimum;
+                var flexible = totalRequired - totalMinimum;
+                for (var i = 0; i < count; i++)
+                {
+                    var want = required[i] - minimum[i];
+                    widths[i] = minimum[i] + (int)Math.Floor((double)extra * want / flexible);
+                }
+            }
+
+            var sum = 0;
+            for (var i = 0; i < count; i++)
+            {
+                sum += widths[i];
+            }
+
+            widths[Math.Min(Math.Max(stretchColumn, 0), count - 1)] += available - sum;
+
+            UiKit.ApplyColumnWidths(list, widths);
+        }
+
+        /// <summary>
+        /// Applies column widths shrinking first: ListView adds a horizontal
+        /// scrollbar as soon as widths transiently exceed the client width,
+        /// and the scrollbar can later stick around even after the widths fit.
+        /// </summary>
+        public static void ApplyColumnWidths(ListView list, int[] widths)
+        {
+            for (var i = 0; i < widths.Length; i++)
+            {
+                if (list.Columns[i].Width > widths[i])
+                {
+                    list.Columns[i].Width = widths[i];
+                }
+            }
+
+            for (var i = 0; i < widths.Length; i++)
+            {
+                if (list.Columns[i].Width < widths[i])
+                {
+                    list.Columns[i].Width = widths[i];
+                }
+            }
+
+            // Widths are fitted to the client area, so any horizontal
+            // scrollbar is stale (ListView keeps it after transient
+            // overflows). Hide it explicitly.
+            if (list.IsHandleCreated)
+            {
+                ShowScrollBar(list.Handle, 0, false);
+            }
+        }
+
+        /// <summary>
+        /// AutoSize GroupBoxes measure their children before the per-DPI scale
+        /// has been applied and can end up a row too short. Clamp each AutoSize
+        /// group's MinimumSize to the actual bottom of its content so nothing is
+        /// clipped after scaling or when a wrapped label grows.
+        /// </summary>
+        private static void TrackAutoSizedGroups(Control root)
+        {
+            foreach (Control child in root.Controls)
+            {
+                if (child is GroupBox group && group.AutoSize)
+                {
+                    EventHandler update = (s, e) => FitAutoSizedGroup(group);
+                    group.Layout += (s, e) => FitAutoSizedGroup(group);
+                    foreach (Control content in group.Controls)
+                    {
+                        content.SizeChanged += update;
+                        content.Layout += (s, e) => FitAutoSizedGroup(group);
+                    }
+
+                    FitAutoSizedGroup(group);
+                }
+
+                TrackAutoSizedGroups(child);
+            }
+        }
+
+        private static void FitAutoSizedGroup(GroupBox group)
+        {
+            var bottom = 0;
+            foreach (Control child in group.Controls)
+            {
+                if (child.Visible)
+                {
+                    bottom = Math.Max(bottom, child.Bottom);
+                }
+            }
+
+            if (bottom <= 0)
+            {
+                return;
+            }
+
+            var desiredHeight = bottom + group.Padding.Bottom;
+            if (group.MinimumSize.Height != desiredHeight)
+            {
+                group.MinimumSize = new Size(group.MinimumSize.Width, desiredHeight);
+            }
+        }
 
         public static Label Label(string text, bool bold = false)
         {

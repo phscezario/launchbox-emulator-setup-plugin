@@ -21,7 +21,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 ### Features
 
 - **Three Tools menu entries** inside LaunchBox and Big Box:
-  - **Gamebox: Configure Emulators** — general settings, environment summary, "Dry run" preview, "Run setup" for all active emulators, and "View log".
+  - **Gamebox: Settings** — general settings, environment summary, "Dry run" preview, "Run setup" for all active emulators, and "View log".
   - **Gamebox: Emulators** — lists every known emulator with status, effective ROM root, source and input profile. Clicking an emulator opens its detail window with the resolved paths, per-emulator override, a live preview, **Apply this one**, **Restore template** and **View log**.
   - **Gamebox: Tools** — tabbed WinForms replacement for the old `_Config` helper scripts: **Dependencies** (15 installers in legacy order), **Store portals** (9 installers; `.msi` runs via `msiexec /i`), **Controllers** (XPadder `WIN7RTM` compatibility/launch/startup shortcut, X360CE presets to `%PROGRAMDATA%\X360CE`/launch/startup shortcut, ViGEmBus + HidHide drivers, PPJoy) and **Machine modes** (reset emulators, GAMEBOX, ARCADE, LPT Switch, legacy Windows platform XML copy). Dry run previews every action without touching files, registry or shortcuts.
 - **Detects what is actually installed**: an emulator is *Active* only when it is registered in LaunchBox (`LaunchBox\Data\Emulators.xml`) **and** its executable exists on disk under `Emuladores\...` (or `Apps\...`). Present-but-unregistered emulators are reported as *Present, not registered* and skipped by default; only an explicit "Apply this one" can configure them.
@@ -109,8 +109,8 @@ Seed-only files (like Vita3K's `wrapper.json`) are created only when absent and 
 
    The script copies the plugin binaries, `EmulatorSetup.CLI.exe`, `Locales`, `Templates`, `Images`, `Modes` and `Vendor\README.md`, backs up the previous binaries/templates/modes in the plugin folder, and seeds a default `settings.json` only when none exists. It never overwrites `settings.json`, `Logs`, `Backups` or the contents of `Vendor`. Pass `-MigrateLegacyConfig` to copy the old `_Config\_dependencias`, `_portais` and `_joystick` files into `Vendor\` without overwriting existing files.
 
-3. Start LaunchBox. The Tools menu now contains **Gamebox: Configure Emulators**, **Gamebox: Emulators** and **Gamebox: Tools**.
-4. Open **Gamebox: Configure Emulators**, review the environment summary and run **Dry run** first, then **Run setup**.
+3. Start LaunchBox. The Tools menu now contains **Gamebox: Settings**, **Gamebox: Emulators** and **Gamebox: Tools**.
+4. Open **Gamebox: Settings**, review the environment summary and run **Dry run** first, then **Run setup**.
 
 Manual install from a release ZIP is the same: extract the `Gamebox Emulator Setup` folder into `LaunchBox\Plugins\`.
 
@@ -239,7 +239,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 ### Funcionalidades
 
 - **Três itens no menu Tools** do LaunchBox e do Big Box:
-  - **Gamebox: Configurar Emuladores** — configurações gerais, resumo do ambiente, **Simulação** (dry run) sem gravar nada, **Executar setup** para todos os emuladores ativos e **Ver log**.
+  - **Gamebox: Configurações** — configurações gerais, resumo do ambiente, **Simulação** (dry run) sem gravar nada, **Executar setup** para todos os emuladores ativos e **Ver log**.
   - **Gamebox: Emuladores** — lista todos os emuladores conhecidos com status, raiz de ROM efetiva, origem e perfil de controle. Ao clicar em um emulador abre os detalhes com os caminhos resolvidos, substituição por emulador, pré-visualização ao vivo, **Aplicar somente este**, **Restaurar template** e **Ver log**.
   - **Gamebox: Ferramentas** — substituto em WinForms (em abas) dos scripts auxiliares do antigo `_Config`: **Dependências** (15 instaladores na ordem legada), **Portais de lojas** (9 instaladores; `.msi` roda via `msiexec /i`), **Controles** (XPadder: compatibilidade `WIN7RTM`, iniciar, atalho de inicialização; X360CE: presets para `%PROGRAMDATA%\X360CE`, iniciar, atalho; drivers ViGEmBus + HidHide; PPJoy) e **Modos da máquina** (resetar emuladores, GAMEBOX, ARCADE, LPT Switch e cópia dos XMLs legados de plataformas Windows). A **Simulação** mostra tudo sem tocar em arquivos, registro ou atalhos.
 - **Detecta o que está realmente instalado**: um emulador é *Ativo* somente quando está cadastrado no LaunchBox (`LaunchBox\Data\Emulators.xml`) **e** o executável existe em `Emuladores\...` (ou `Apps\...`). Emuladores presentes mas não cadastrados aparecem como *Presente, não cadastrado* e são ignorados por padrão; apenas "Aplicar somente este" permite configurá-los.
@@ -302,8 +302,8 @@ Arquivos somente-semeadura (como `wrapper.json` do Vita3K) são criados apenas q
 
    O script copia os binários do plugin, `EmulatorSetup.CLI.exe`, `Locales`, `Templates`, `Images`, `Modes` e `Vendor\README.md`, faz backup dos binários/templates/modes anteriores na pasta do plugin e cria um `settings.json` padrão apenas se ainda não existir. Ele nunca sobrescreve `settings.json`, `Logs`, `Backups` nem o conteúdo de `Vendor`. Use `-MigrateLegacyConfig` para copiar os antigos `_Config\_dependencias`, `_portais` e `_joystick` para `Vendor\` sem sobrescrever arquivos existentes.
 
-3. Abra o LaunchBox. O menu Tools passa a ter **Gamebox: Configurar Emuladores**, **Gamebox: Emulators** (o texto em inglês) / **Gamebox: Emuladores** conforme o idioma e **Gamebox: Ferramentas**.
-4. Abra **Gamebox: Configurar Emuladores**, confira o resumo do ambiente, use primeiro a **Simulação** e depois **Executar setup**.
+3. Abra o LaunchBox. O menu Tools passa a ter **Gamebox: Configurações**, **Gamebox: Emulators** (o texto em inglês) / **Gamebox: Emuladores** conforme o idioma e **Gamebox: Ferramentas**.
+4. Abra **Gamebox: Configurações**, confira o resumo do ambiente, use primeiro a **Simulação** e depois **Executar setup**.
 
 A instalação manual pelo ZIP de release é a mesma: extraia a pasta `Gamebox Emulator Setup` em `LaunchBox\Plugins\`.
 

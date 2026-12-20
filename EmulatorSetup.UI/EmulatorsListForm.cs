@@ -23,6 +23,8 @@ namespace EmulatorSetup.UI
         private ListView _list;
         private Button _openButton;
         private bool _detailOpen;
+        private bool _resizingColumns;
+        private bool _columnFitPending;
 
         public EmulatorsListForm(LaunchBoxPaths paths)
         {
@@ -63,6 +65,7 @@ namespace EmulatorSetup.UI
                 MultiSelect = false,
                 HideSelection = false,
                 GridLines = false,
+                ShowItemToolTips = true,
                 HeaderStyle = ColumnHeaderStyle.Nonclickable
             };
             _list.Columns.Add(LocaleManager.Get("emulators.col.emulator"), 210);
@@ -74,6 +77,7 @@ namespace EmulatorSetup.UI
             _list.MouseClick += OnListMouseClick;
             _list.KeyDown += OnListKeyDown;
             _list.SelectedIndexChanged += (s, e) => UpdateButtons();
+            _list.Resize += (s, e) => ScheduleResizeColumns();
             root.Controls.Add(_list, 0, 1);
 
             var buttons = new FlowLayoutPanel
@@ -92,6 +96,7 @@ namespace EmulatorSetup.UI
 
             Controls.Add(root);
             Load += (s, e) => LoadData();
+            UiKit.ConfigureForm(this);
         }
 
         private void LoadData()
@@ -139,10 +144,17 @@ namespace EmulatorSetup.UI
                     item.SubItems.Add(romRoot);
                     item.SubItems.Add(source);
                     item.SubItems.Add(input);
+                    item.ToolTipText =
+                        name + Environment.NewLine +
+                        LocaleManager.Get("emulators.col.status") + ": " + statusText + Environment.NewLine +
+                        LocaleManager.Get("emulators.col.rom_root") + ": " + romRoot + Environment.NewLine +
+                        LocaleManager.Get("emulators.col.source") + ": " + source + Environment.NewLine +
+                        LocaleManager.Get("emulators.col.input") + ": " + input;
                     _list.Items.Add(item);
                 }
 
                 _list.EndUpdate();
+                ResizeColumns();
             }
             catch (Exception ex)
             {
@@ -153,6 +165,187 @@ namespace EmulatorSetup.UI
                 Cursor = Cursors.Default;
                 UpdateButtons();
             }
+        }
+
+        /// <summary>
+        /// ListView scrollbars can change after the Resize event returns, so
+        /// fit once more on the next message loop to settle the final state.
+        /// </summary>
+        private void ScheduleResizeColumns()
+        {
+            if (_columnFitPending)
+            {
+                return;
+            }
+
+            if (!_list.IsHandleCreated)
+            {
+                ResizeColumns();
+                return;
+            }
+
+            _columnFitPending = true;
+            _list.BeginInvoke((Action)(() =>
+            {
+                _columnFitPending = false;
+                ResizeColumns();
+            }));
+        }
+
+        /// <summary>
+        /// Measures headers and cell contents and distributes the available
+        /// width so columns stay readable at any DPI and window size.
+        /// </summary>
+        private void ResizeColumns()
+        {
+            if (_resizingColumns || _list == null || _list.Columns.Count == 0)
+            {
+                return;
+            }
+
+            _resizingColumns = true;
+            try
+            {
+                // Applying widths can make a scrollbar appear or disappear,
+                // which changes the client size. Re-run until it settles.
+                for (var pass = 0; pass < 4; pass++)
+                {
+                    var clientWidth = _list.ClientSize.Width;
+                    var clientHeight = _list.ClientSize.Height;
+                    if (clientWidth <= 10)
+                    {
+                        return;
+                    }
+
+                    var count = _list.Columns.Count;
+                    var font = _list.Font;
+                    var padding = Math.Max(16, font.Height);
+                    var required = new int[count];
+                    var minimum = new int[count];
+                    for (var i = 0; i < count; i++)
+                    {
+                        var header = _list.Columns[i].Text ?? string.Empty;
+                        var maxText = TextRenderer.MeasureText(header, font).Width;
+                        foreach (ListViewItem item in _list.Items)
+                        {
+                            var text = i < item.SubItems.Count ? item.SubItems[i].Text : string.Empty;
+                            maxText = Math.Max(maxText, TextRenderer.MeasureText(text ?? string.Empty, font).Width);
+                        }
+
+                        minimum[i] = TextRenderer.MeasureText(header, font).Width + padding;
+                        required[i] = Math.Max(minimum[i], maxText + padding);
+                    }
+
+                    // ClientSize already excludes a visible vertical scrollbar.
+                    // Keep a few pixels of slack so the ListView never adds a
+                    // horizontal scrollbar for rounding differences.
+                    var available = clientWidth - 4;
+                    if (available <= 0)
+                    {
+                        return;
+                    }
+
+                    var totalMinimum = 0;
+                    var totalRequired = 0;
+                    for (var i = 0; i < count; i++)
+                    {
+                        totalMinimum += minimum[i];
+                        totalRequired += required[i];
+                    }
+
+                    var widths = new int[count];
+                    if (available >= totalRequired)
+                    {
+                        Array.Copy(required, widths, count);
+                        // Spend the spare width on the ROM root column (index 2).
+                        var extra = available - totalRequired;
+                        var rootIndex = Math.Min(2, count - 1);
+                        widths[rootIndex] += extra;
+                    }
+                    else
+                    {
+                        var baseTotal = Math.Min(available, totalMinimum);
+                        for (var i = 0; i < count; i++)
+                        {
+                            widths[i] = totalMinimum > 0
+                                ? Math.Max(1, (int)Math.Floor((double)baseTotal * minimum[i] / totalMinimum))
+                                : 1;
+                        }
+
+                        var spare = available - Sum(widths);
+                        var wants = new int[count];
+                        var totalWant = 0;
+                        for (var i = 0; i < count; i++)
+                        {
+                            wants[i] = Math.Max(0, required[i] - widths[i]);
+                            totalWant += wants[i];
+                        }
+
+                        if (spare > 0 && totalWant > 0)
+                        {
+                            var given = 0;
+                            for (var i = 0; i < count; i++)
+                            {
+                                var share = (int)Math.Floor((double)spare * wants[i] / totalWant);
+                                widths[i] += share;
+                                given += share;
+                            }
+
+                            // Give the rounding remainder to the column with the biggest shortfall.
+                            var remainder = spare - given;
+                            if (remainder > 0)
+                            {
+                                var largest = 0;
+                                for (var i = 1; i < count; i++)
+                                {
+                                    if (wants[i] > wants[largest])
+                                    {
+                                        largest = i;
+                                    }
+                                }
+
+                                widths[largest] += remainder;
+                            }
+                        }
+                        else if (spare > 0)
+                        {
+                            widths[Math.Min(2, count - 1)] += spare;
+                        }
+                    }
+
+                    var overflow = Sum(widths) - available;
+                    if (overflow > 0)
+                    {
+                        widths[Math.Min(2, count - 1)] = Math.Max(1, widths[Math.Min(2, count - 1)] - overflow);
+                    }
+                    else if (overflow < 0)
+                    {
+                        widths[Math.Min(2, count - 1)] += -overflow;
+                    }
+
+                    UiKit.ApplyColumnWidths(_list, widths);
+                    if (_list.ClientSize.Width == clientWidth
+                        && _list.ClientSize.Height == clientHeight)
+                    {
+                        break;
+                    }
+                }
+            }
+            finally
+            {
+                _resizingColumns = false;
+            }
+        }
+
+        private static int Sum(int[] values)
+        {
+            var total = 0;
+            for (var i = 0; i < values.Length; i++)
+            {
+                total += values[i];
+            }
+
+            return total;
         }
 
         private void UpdateButtons()

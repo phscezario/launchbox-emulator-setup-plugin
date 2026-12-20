@@ -44,6 +44,7 @@ namespace EmulatorSetup.UI
 
             BuildUi();
             RefreshAll();
+            UiKit.ConfigureForm(this);
         }
 
         private void BuildUi()
@@ -81,13 +82,15 @@ namespace EmulatorSetup.UI
             var bottom = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 1,
                 RowCount = 2,
                 Margin = new Padding(0)
             };
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             bottom.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            bottom.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            bottom.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             _dryRun = new CheckBox
             {
@@ -100,8 +103,10 @@ namespace EmulatorSetup.UI
             var resultGroup = new GroupBox
             {
                 Text = LocaleManager.Get("tools.result"),
-                Dock = DockStyle.Fill,
-                Padding = new Padding(8, 6, 8, 8)
+                Dock = DockStyle.Top,
+                Height = 150,
+                Padding = new Padding(8, 6, 8, 8),
+                Margin = new Padding(0)
             };
             _resultBox = UiKit.MultiLineReadOnly();
             _resultBox.Text = LocaleManager.Get("tools.result.empty");
@@ -161,11 +166,13 @@ namespace EmulatorSetup.UI
                 FullRowSelect = true,
                 CheckBoxes = true,
                 HideSelection = false,
+                ShowItemToolTips = true,
                 Margin = new Padding(0, 0, 0, 8)
             };
             listView.Columns.Add(LocaleManager.Get("tools.col.item"), 420);
             listView.Columns.Add(LocaleManager.Get("tools.col.file"), 330);
             listView.Columns.Add(LocaleManager.Get("tools.col.status"), 130);
+            listView.Resize += (s, e) => UiKit.FitListColumns(listView, 1);
             layout.Controls.Add(listView, 0, 1);
             list = listView;
 
@@ -293,11 +300,13 @@ namespace EmulatorSetup.UI
                 View = View.Details,
                 FullRowSelect = true,
                 HideSelection = false,
+                ShowItemToolTips = true,
                 Margin = new Padding(0, 0, 0, 6)
             };
             _driversList.Columns.Add(LocaleManager.Get("tools.col.item"), 240);
             _driversList.Columns.Add(LocaleManager.Get("tools.col.file"), 320);
             _driversList.Columns.Add(LocaleManager.Get("tools.col.status"), 120);
+            _driversList.Resize += (s, e) => UiKit.FitListColumns(_driversList, 1);
             driversLayout.Controls.Add(_driversList, 0, 1);
             var driverButtons = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Margin = new Padding(0) };
             driverButtons.Controls.Add(UiKit.Button(
@@ -473,7 +482,12 @@ namespace EmulatorSetup.UI
                         Checked = status.Exists
                     };
                     item.SubItems.Add(status.Item.FileName);
-                    item.SubItems.Add(LocaleManager.Get(status.Exists ? "tools.available" : "tools.missing"));
+                    var presence = LocaleManager.Get(status.Exists ? "tools.available" : "tools.missing");
+                    item.SubItems.Add(presence);
+                    item.ToolTipText =
+                        status.Item.Name + Environment.NewLine +
+                        LocaleManager.Get("tools.col.file") + ": " + status.Item.FileName + Environment.NewLine +
+                        LocaleManager.Get("tools.col.status") + ": " + presence;
                     if (!status.Exists)
                     {
                         item.ForeColor = SystemColors.GrayText;
@@ -486,6 +500,8 @@ namespace EmulatorSetup.UI
             {
                 list.EndUpdate();
             }
+
+            UiKit.FitListColumns(list, 1);
         }
 
         private void RefreshControllerStatus()
@@ -526,7 +542,12 @@ namespace EmulatorSetup.UI
                     {
                         var item = new ListViewItem(status.Item.Name);
                         item.SubItems.Add(status.Item.FileName);
-                        item.SubItems.Add(LocaleManager.Get(status.Exists ? "tools.available" : "tools.missing"));
+                        var presence = LocaleManager.Get(status.Exists ? "tools.available" : "tools.missing");
+                        item.SubItems.Add(presence);
+                        item.ToolTipText =
+                            status.Item.Name + Environment.NewLine +
+                            LocaleManager.Get("tools.col.file") + ": " + status.Item.FileName + Environment.NewLine +
+                            LocaleManager.Get("tools.col.status") + ": " + presence;
                         if (!status.Exists)
                         {
                             item.ForeColor = SystemColors.GrayText;
@@ -539,6 +560,8 @@ namespace EmulatorSetup.UI
                 {
                     _driversList.EndUpdate();
                 }
+
+                UiKit.FitListColumns(_driversList, 1);
             }
         }
 

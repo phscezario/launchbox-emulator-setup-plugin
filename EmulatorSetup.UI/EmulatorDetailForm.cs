@@ -50,6 +50,7 @@ namespace EmulatorSetup.UI
 
             BuildUi();
             LoadData();
+            UiKit.ConfigureForm(this);
         }
 
         private string EmulatorName => EmulatorCatalog.GetDisplayName(_definition);
@@ -107,7 +108,7 @@ namespace EmulatorSetup.UI
             };
             var grid = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 2,

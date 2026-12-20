@@ -103,9 +103,14 @@ already provides it, matching the RomM plugin's deployment.
 
 ## UI and plugin behavior
 
-- Tools menu: **Gamebox: Configure Emulators**, **Gamebox: Emulators** and
+- Tools menu: **Gamebox: Settings**, **Gamebox: Emulators** and
   **Gamebox: Tools** (tabbed form: Dependencies, Store portals, Controllers,
   Machine modes; global dry-run checkbox).
+- Forms call `UiKit.ConfigureForm` (`AutoScaleMode.Dpi`, 96x96 design
+  dimensions) so layouts scale at higher DPI; AutoSize GroupBoxes are clamped
+  to their content bottom and ListView columns are measured/fitted at runtime
+  (`UiKit.FitListColumns`, `EmulatorsListForm.ResizeColumns`) because ListView
+  column widths are not DPI-scaled.
 - Startup run is controlled by `RunOnStartup` and skipped for `-recovery`.
 - All UI strings come from `EmulatorSetup.Core\Locales\{en,pt-BR}.json`;
   keep both files in parity.
@@ -118,6 +123,9 @@ already provides it, matching the RomM plugin's deployment.
   multi-size `Images\ico.ico`); menu items now return independent bitmap
   instances (never a shared cached `Image`, since LaunchBox may dispose it) and
   log unexpected menu failures to the plugin log before showing the error.
+- Menu settings item renamed **Gamebox: Configurações** / **Gamebox: Settings**
+  (en/pt-BR locale keys in parity); all forms now scale with DPI and fit
+  columns/content without clipping (verified at 144 DPI / 150% with screenshots).
 - Release build: 0 warnings / 0 errors.
 - Tests: 94/94 passing.
 - Plugin deployed to the live LaunchBox install with default `settings.json`;
