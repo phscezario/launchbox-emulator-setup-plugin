@@ -114,6 +114,10 @@ already provides it, matching the RomM plugin's deployment.
 
 ## Current state (2026-12-20)
 
+- Plugin icon replaced with a generic game controller (`Images\ico.png` and
+  multi-size `Images\ico.ico`); menu items now return independent bitmap
+  instances (never a shared cached `Image`, since LaunchBox may dispose it) and
+  log unexpected menu failures to the plugin log before showing the error.
 - Release build: 0 warnings / 0 errors.
 - Tests: 94/94 passing.
 - Plugin deployed to the live LaunchBox install with default `settings.json`;

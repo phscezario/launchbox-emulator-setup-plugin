@@ -46,7 +46,7 @@ namespace EmulatorSetup.Plugin.MenuItems
             }
             catch (Exception ex)
             {
-                MessageBox.Show(LocaleManager.Get("message.error", ex.Message), Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ReportError(Caption, ex);
             }
             finally
             {
