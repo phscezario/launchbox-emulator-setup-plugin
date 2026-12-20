@@ -72,6 +72,9 @@ jobs:
           xcopy build\Release\Locales "package\Gamebox Emulator Setup\Locales\" /E /I /Y
           xcopy build\Release\Templates "package\Gamebox Emulator Setup\Templates\" /E /I /Y
           xcopy Images "package\Gamebox Emulator Setup\Images\" /E /I /Y
+          xcopy build\Release\Modes "package\Gamebox Emulator Setup\Modes\" /E /I /Y
+          mkdir "package\Gamebox Emulator Setup\Vendor"
+          copy Vendor\README.md "package\Gamebox Emulator Setup\Vendor\README.md"
 
       - name: Create ZIP with version
         shell: powershell

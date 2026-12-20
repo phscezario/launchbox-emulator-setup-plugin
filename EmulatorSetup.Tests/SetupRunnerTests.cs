@@ -44,7 +44,7 @@ namespace EmulatorSetup.Tests
             => Path.Combine(box.Root, @"Emuladores\PSVita\portable\config.yml");
 
         private static string VitaWrapperPath(TempLaunchBox box)
-            => Path.Combine(box.Root, @"Emuladores\PSVita\portable\wrapper.json");
+            => Path.Combine(box.Root, @"Apps\EmulatorExtensions\psvita\wrapper.json");
 
         private static void InstallActiveCoreSet(TempLaunchBox box)
         {

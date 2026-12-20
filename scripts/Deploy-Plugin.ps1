@@ -6,12 +6,14 @@
 
 .DESCRIPTION
     The plugin ships binaries (DLLs/EXE) plus content folders (Locales,
-    Templates, Images) that must be deployed together. Deploying only the DLLs
-    leaves stale locales or templates behind.
+    Templates, Images, Modes) that must be deployed together. Deploying only
+    the DLLs leaves stale locales or templates behind.
 
     It never overwrites user data inside the plugin folder: settings.json,
-    Logs and Backups are left untouched. A default settings.json is seeded
-    only when the plugin folder does not have one yet.
+    Logs, Backups and the rest of Vendor are left untouched. A default
+    settings.json is seeded only when the plugin folder does not have one yet,
+    and Vendor\README.md is refreshed without deleting or replacing any
+    installers the user dropped into Vendor.
 
     Note: LaunchBox itself keeps the templates under
     "<PluginDir>\Templates". Editing a template there affects only future
@@ -27,6 +29,15 @@
 .PARAMETER SkipBackup
     Skip creating the timestamped _backup_ folder.
 
+.PARAMETER MigrateLegacyConfig
+    Copy the support installers/presets from the legacy _Config folder into
+    Vendor\Dependencies, Vendor\Portals and Vendor\Controllers. Existing files
+    in Vendor are never overwritten or deleted.
+
+.PARAMETER LegacyConfigDir
+    Legacy _Config folder used with -MigrateLegacyConfig. Defaults to
+    <LaunchBoxInstallRoot>\_Config derived from -PluginDir.
+
 .EXAMPLE
     .\scripts\Deploy-Plugin.ps1
 
@@ -36,7 +47,9 @@
 Param(
     [string]$PluginDir = 'D:\Jogos\_GAMEBOX\LaunchBox\Plugins\Gamebox Emulator Setup',
     [string]$BuildDir = (Join-Path $PSScriptRoot '..\build\Release'),
-    [switch]$SkipBackup
+    [switch]$SkipBackup,
+    [switch]$MigrateLegacyConfig,
+    [string]$LegacyConfigDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -65,10 +78,18 @@ foreach ($f in $files) {
     }
 }
 
-foreach ($dir in @('Locales', 'Templates')) {
+foreach ($dir in @('Locales', 'Templates', 'Modes')) {
     if (-not (Test-Path (Join-Path $BuildDir $dir))) {
         throw "Build output is missing the '$dir' folder in $BuildDir. Run a Release build first."
     }
+}
+
+$vendorReadmeSource = Join-Path $repoRoot 'Vendor\README.md'
+if (-not (Test-Path $vendorReadmeSource)) {
+    $vendorReadmeSource = Join-Path $BuildDir 'Vendor\README.md'
+}
+if (-not (Test-Path $vendorReadmeSource)) {
+    throw "Vendor\README.md not found (looked in '$repoRoot\Vendor' and '$BuildDir\Vendor')."
 }
 
 $imagesSource = Join-Path $repoRoot 'Images'
@@ -88,7 +109,7 @@ if (-not $SkipBackup) {
         if (Test-Path (Join-Path $PluginDir $f)) { $anythingToBackup = $true; break }
     }
     if (-not $anythingToBackup) {
-        foreach ($dir in @('Locales', 'Templates', 'Images')) {
+        foreach ($dir in @('Locales', 'Templates', 'Images', 'Modes')) {
             if (Test-Path (Join-Path $PluginDir $dir)) { $anythingToBackup = $true; break }
         }
     }
@@ -99,7 +120,7 @@ if (-not $SkipBackup) {
             $existing = Join-Path $PluginDir $f
             if (Test-Path $existing) { Copy-Item $existing $backup -Force }
         }
-        foreach ($dir in @('Locales', 'Templates', 'Images')) {
+        foreach ($dir in @('Locales', 'Templates', 'Images', 'Modes')) {
             $existing = Join-Path $PluginDir $dir
             if (Test-Path $existing) { Copy-Item $existing $backup -Recurse -Force }
         }
@@ -117,12 +138,62 @@ $contentSources = @{
     'Locales'   = Join-Path $BuildDir 'Locales'
     'Templates' = Join-Path $BuildDir 'Templates'
     'Images'    = $imagesSource
+    'Modes'     = (Join-Path $BuildDir 'Modes')
 }
 foreach ($dir in $contentSources.Keys) {
     $src = $contentSources[$dir]
     $dest = Join-Path $PluginDir $dir
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
     Copy-Item (Join-Path $src '*') $dest -Recurse -Force
+}
+
+# Vendor is a user-managed folder: refresh only its tracked README, never
+# delete or overwrite the installers/presets the user placed there.
+$vendorDest = Join-Path $PluginDir 'Vendor'
+New-Item -ItemType Directory -Path $vendorDest -Force | Out-Null
+Copy-Item $vendorReadmeSource (Join-Path $vendorDest 'README.md') -Force
+Write-Host "Preserved Vendor contents and refreshed Vendor\README.md"
+
+if ($MigrateLegacyConfig) {
+    if ([string]::IsNullOrWhiteSpace($LegacyConfigDir)) {
+        $installRoot = Split-Path (Split-Path (Split-Path $PluginDir -Parent) -Parent) -Parent
+        $LegacyConfigDir = Join-Path $installRoot '_Config'
+    }
+
+    if (-not (Test-Path -LiteralPath $LegacyConfigDir)) {
+        Write-Warning "Legacy _Config folder not found: $LegacyConfigDir (nothing migrated)."
+    } else {
+        $migrations = @(
+            @{ Source = (Join-Path $LegacyConfigDir '_dependencias'); Destination = (Join-Path $vendorDest 'Dependencies') },
+            @{ Source = (Join-Path $LegacyConfigDir '_portais'); Destination = (Join-Path $vendorDest 'Portals') },
+            @{ Source = (Join-Path $LegacyConfigDir '_joystick'); Destination = (Join-Path $vendorDest 'Controllers') }
+        )
+
+        $migrated = 0
+        $skipped = 0
+        foreach ($mapping in $migrations) {
+            if (-not (Test-Path -LiteralPath $mapping.Source)) {
+                Write-Warning "Legacy folder not found: $($mapping.Source)"
+                continue
+            }
+
+            $sourceRoot = (Resolve-Path -LiteralPath $mapping.Source).Path
+            New-Item -ItemType Directory -Path $mapping.Destination -Force | Out-Null
+            Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Force | ForEach-Object {
+                $relative = $_.FullName.Substring($sourceRoot.Length).TrimStart('\')
+                $target = Join-Path $mapping.Destination $relative
+                if (Test-Path -LiteralPath $target) {
+                    $skipped++
+                } else {
+                    New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
+                    Copy-Item -LiteralPath $_.FullName -Destination $target
+                    $migrated++
+                }
+            }
+        }
+
+        Write-Host "Migrated $migrated legacy support file(s) into Vendor; $skipped existing file(s) kept untouched."
+    }
 }
 
 # Seed the default settings only on first deploy. Never overwrite the user's

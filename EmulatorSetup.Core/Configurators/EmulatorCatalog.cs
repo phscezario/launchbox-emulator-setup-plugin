@@ -429,8 +429,8 @@ namespace EmulatorSetup.Core.Configurators
             yield return FileTarget(c, "psvita.config", @"Emuladores\PSVita\portable\config.yml",
                 c.ResolveTarget(@"Emuladores\PSVita\portable\config.yml"), "psvita/config.yml");
             const string wrapperSeed = "{\r\n  \"ScePfsSource\": \"\"\r\n}\r\n";
-            yield return InlineTarget(c, "psvita.wrapper", @"Emuladores\PSVita\portable\wrapper.json",
-                c.ResolveTarget(@"Emuladores\PSVita\portable\wrapper.json"), wrapperSeed, seedOnly: true);
+            yield return InlineTarget(c, "psvita.wrapper", @"Apps\EmulatorExtensions\psvita\wrapper.json",
+                c.ResolveTarget(@"Apps\EmulatorExtensions\psvita\wrapper.json"), wrapperSeed, seedOnly: true);
         }
 
         private static IEnumerable<TargetPlan> Rpcs3(SetupContext c)

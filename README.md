@@ -10,9 +10,9 @@
 
 > Um único responsável pela configuração dos emuladores no LaunchBox: cria configs ausentes, corrige caminhos antigos de ROM/instalação, preserva todas as configurações do usuário e nunca apaga nada.
 
-The plugin replaces the old `_Config\*.bat` / `ConfigEmuladores.bat` scripts. Emulator templates live in the plugin (`Templates\`), not in `_Config`, and are shipped as editable files. When the LaunchBox/ROM folder moves, the next setup run rebases the managed paths in place.
+The plugin replaces the old `_Config\*.bat` / `ConfigEmuladores.bat` scripts. Emulator templates live in the plugin (`Templates\`), not in `_Config`, and are shipped as editable files. The remaining support utilities (installer list, store portals, controller helpers and GAMEBOX/ARCADE/LPT machine modes) are rebuilt as the **Gamebox: Tools** window; third-party installers are user-supplied files dropped into `Vendor\` (never shipped in Git or releases). When the LaunchBox/ROM folder moves, the next setup run rebases the managed paths in place.
 
-O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templates dos emuladores ficam no plugin (`Templates\`), não mais no `_Config`, e são arquivos editáveis. Quando a pasta do LaunchBox ou das ROMs muda de lugar, a próxima execução do setup reposiciona os caminhos gerenciados sem refazer os arquivos.
+O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templates dos emuladores ficam no plugin (`Templates\`), não mais no `_Config`, e são arquivos editáveis. Os utilitários de apoio restantes (lista de instaladores, portais de lojas, auxiliares de controle e modos de máquina GAMEBOX/ARCADE/LPT) foram refeitos na janela **Gamebox: Ferramentas**; os instaladores de terceiros são arquivos fornecidos pelo usuário em `Vendor\` (nunca vão para o Git nem para as releases). Quando a pasta do LaunchBox ou das ROMs muda de lugar, a próxima execução do setup reposiciona os caminhos gerenciados sem refazer os arquivos.
 
 ---
 
@@ -20,9 +20,10 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 
 ### Features
 
-- **Two Tools menu entries** inside LaunchBox and Big Box:
+- **Three Tools menu entries** inside LaunchBox and Big Box:
   - **Gamebox: Configure Emulators** — general settings, environment summary, "Dry run" preview, "Run setup" for all active emulators, and "View log".
   - **Gamebox: Emulators** — lists every known emulator with status, effective ROM root, source and input profile. Clicking an emulator opens its detail window with the resolved paths, per-emulator override, a live preview, **Apply this one**, **Restore template** and **View log**.
+  - **Gamebox: Tools** — tabbed WinForms replacement for the old `_Config` helper scripts: **Dependencies** (15 installers in legacy order), **Store portals** (9 installers; `.msi` runs via `msiexec /i`), **Controllers** (XPadder `WIN7RTM` compatibility/launch/startup shortcut, X360CE presets to `%PROGRAMDATA%\X360CE`/launch/startup shortcut, ViGEmBus + HidHide drivers, PPJoy) and **Machine modes** (reset emulators, GAMEBOX, ARCADE, LPT Switch, legacy Windows platform XML copy). Dry run previews every action without touching files, registry or shortcuts.
 - **Detects what is actually installed**: an emulator is *Active* only when it is registered in LaunchBox (`LaunchBox\Data\Emulators.xml`) **and** its executable exists on disk under `Emuladores\...` (or `Apps\...`). Present-but-unregistered emulators are reported as *Present, not registered* and skipped by default; only an explicit "Apply this one" can configure them.
 - **Automatic rerun on startup**: when `RunOnStartup` is enabled, the full setup runs in the background once LaunchBox finishes starting. Recovery instances (`-recovery`) never run it.
 - **Stale path repair**: existing config files and HKCU registry values are read, and only the managed fields that point at an old location (including legacy `S:\Jogos\ROMS\...` paths) are rebased onto the current roots. Comments, formatting, encoding, BOM, user settings, controls, hotkeys, controller profiles and unrelated keys are left untouched.
@@ -31,6 +32,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 - **Templates are editable**: see `Templates\<emulator>\` in the plugin folder. "Restore template" re-renders a template over a config file (preserving the original as `.bak`).
 - **Bilingual UI**: English and Português (Brasil). `Language: "auto"` follows the system UI culture (`pt*` → `pt-BR`, otherwise `en`); `"en"` and `"pt-BR"` can also be selected in the settings.
 - **Read-only RomM integration**: the plugin reads `RomsPath` from the RomM LaunchBox Integration plugin's `settings.json` and never writes to it.
+- **Self-contained support tools**: `Modes\` ships the mode XML/boot-script inputs (generated scripts go to `Modes\Generated\`, ignored) and `Vendor\README.md` lists the installers/presets expected under `Vendor\Dependencies`, `Vendor\Portals`, `Vendor\Controllers` and `Vendor\Controllers\X360CE`. Binaries in `Vendor\` are never committed and never packaged in releases.
 
 ### ROM root resolution
 
@@ -56,7 +58,7 @@ The source used (`per-emulator override`, `global setting`, `RomM plugin setting
 |-----|----------|----------------|
 | `visualpinball` | Visual Pinball | HKCU `SOFTWARE\Visual Pinball\DX9\Player` (Width, Height) |
 | `rpcs3` | RPCS3 (PS3) | `Emuladores\PS3\config\vfs.yml` |
-| `psvita` | Vita3K (PSVita) | `Emuladores\PSVita\portable\config.yml`; seed-only `wrapper.json` |
+| `psvita` | Vita3K (PSVita) | `Emuladores\PSVita\portable\config.yml`; seed-only `Apps\EmulatorExtensions\psvita\wrapper.json` |
 | `retroarch` | RetroArch | none (skipped: no managed configuration) |
 | `yuzu` | yuzu (Switch) | `%APPDATA%\yuzu\config\qt-config.ini` and `custom`/`input` files |
 | `teknoparrot` | TeknoParrot (Taito X) | `Emuladores\TaitoX\UserProfiles\*.xml` and related files |
@@ -105,12 +107,25 @@ Seed-only files (like Vita3K's `wrapper.json`) are created only when absent and 
 
    Or pass a custom folder: `.\scripts\Deploy-Plugin.ps1 -PluginDir 'C:\LaunchBox\Plugins\Gamebox Emulator Setup'`.
 
-   The script copies the plugin binaries, `EmulatorSetup.CLI.exe`, `Locales`, `Templates` and `Images`, backs up the previous binaries/templates in the plugin folder, and seeds a default `settings.json` only when none exists. It never overwrites `settings.json`, `Logs` or `Backups`.
+   The script copies the plugin binaries, `EmulatorSetup.CLI.exe`, `Locales`, `Templates`, `Images`, `Modes` and `Vendor\README.md`, backs up the previous binaries/templates/modes in the plugin folder, and seeds a default `settings.json` only when none exists. It never overwrites `settings.json`, `Logs`, `Backups` or the contents of `Vendor`. Pass `-MigrateLegacyConfig` to copy the old `_Config\_dependencias`, `_portais` and `_joystick` files into `Vendor\` without overwriting existing files.
 
-3. Start LaunchBox. The Tools menu now contains **Gamebox: Configure Emulators** and **Gamebox: Emulators**.
+3. Start LaunchBox. The Tools menu now contains **Gamebox: Configure Emulators**, **Gamebox: Emulators** and **Gamebox: Tools**.
 4. Open **Gamebox: Configure Emulators**, review the environment summary and run **Dry run** first, then **Run setup**.
 
 Manual install from a release ZIP is the same: extract the `Gamebox Emulator Setup` folder into `LaunchBox\Plugins\`.
+
+### Support tools (`Gamebox: Tools`)
+
+The old `_Config` helper scripts are rebuilt inside the plugin. Nothing is downloaded: the expected installers/presets are listed in `Vendor\README.md` and dropped by the user into the plugin folder.
+
+| Tab | What it does |
+|-----|--------------|
+| **Dependencies** | Lists the 15 runtime/redistributable installers from `Vendor\Dependencies` in legacy order; runs checked items (missing files are reported, never downloaded). |
+| **Store portals** | Lists the 9 store installers from `Vendor\Portals`; `.msi` packages run via `msiexec.exe /i "<file>"`. |
+| **Controllers** | XPadder: adds `WIN7RTM` to the HKCU AppCompat layer (merged, registry backed up under `Backups\Controllers`), launches XPadder, creates `%APPDATA%\...\Startup\XPADDER.lnk`. X360CE: copies presets from `Vendor\Controllers\X360CE\Settings` to `%PROGRAMDATA%\X360CE\Settings` (backup before replacing), launches X360CE, creates `X360CE.lnk`. Also installs ViGEmBus + HidHide from `Vendor\Controllers` and PPJoy from `Apps\PPJoy\PPJoySetup-0.8.4.6.exe`. |
+| **Machine modes** | Copies `Modes\Emulators.xml[.arcade|.lptswitch]` to `LaunchBox\Data\Emulators.xml` (backup under `Backups\Modes`), generates `Modes\Generated\ArcadeBoot.bat` / `LPTSwitchBoot.bat` by replacing `%1` with the install root, creates `BIGBOX.lnk`, `ArcadeBoot.lnk`, `LPTSwitchBoot.lnk` startup shortcuts (standard `.lnk`, legacy extensionless links untouched), and can copy the legacy Windows/Windows MUGEN/Windows Rhythm Games platform XML files to `LaunchBox\Data\Platforms\<name>.xml` with backup. |
+
+Global **Dry run** previews every action without writing files, registry values or shortcuts. Emulators whose executable is missing are reported as *Missing* and skipped.
 
 ### Settings
 
@@ -182,12 +197,14 @@ EmulatorSetup.CLI.exe repair [--root <installRoot>] [--emulator <key>]... [--dry
 
 | Path | Contents |
 |------|----------|
-| `EmulatorSetup.Core` | Engine, catalog, templates/patching, path resolution, registry, reporting, locales |
-| `EmulatorSetup.UI` | WinForms forms (configure, emulator list, emulator detail, log viewer) |
+| `EmulatorSetup.Core` | Engine, catalog, templates/patching, path resolution, registry, reporting, locales, tools services |
+| `EmulatorSetup.UI` | WinForms forms (configure, emulator list, emulator detail, log viewer, tools) |
 | `EmulatorSetup.Plugin` | LaunchBox/Big Box plugin entry points, menu items and startup event |
 | `EmulatorSetup.CLI` | Command-line front end |
 | `EmulatorSetup.Tests` | xUnit test suite (net48) |
 | `Templates` | Editable per-emulator templates with tokens |
+| `Modes` | GAMEBOX/ARCADE/LPT Switch XML and boot-script inputs (generated scripts go to `Modes\Generated\`) |
+| `Vendor` | User-supplied installers/presets (ignored by Git except `Vendor\README.md`) |
 | `Images` | `ico.ico` and `ico.png` used by the menu items |
 | `scripts` | `Deploy-Plugin.ps1` |
 | `lib\LaunchBox` | `Unbroken.LaunchBox.Plugins.dll` reference |
@@ -221,9 +238,10 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 
 ### Funcionalidades
 
-- **Dois itens no menu Tools** do LaunchBox e do Big Box:
+- **Três itens no menu Tools** do LaunchBox e do Big Box:
   - **Gamebox: Configurar Emuladores** — configurações gerais, resumo do ambiente, **Simulação** (dry run) sem gravar nada, **Executar setup** para todos os emuladores ativos e **Ver log**.
   - **Gamebox: Emuladores** — lista todos os emuladores conhecidos com status, raiz de ROM efetiva, origem e perfil de controle. Ao clicar em um emulador abre os detalhes com os caminhos resolvidos, substituição por emulador, pré-visualização ao vivo, **Aplicar somente este**, **Restaurar template** e **Ver log**.
+  - **Gamebox: Ferramentas** — substituto em WinForms (em abas) dos scripts auxiliares do antigo `_Config`: **Dependências** (15 instaladores na ordem legada), **Portais de lojas** (9 instaladores; `.msi` roda via `msiexec /i`), **Controles** (XPadder: compatibilidade `WIN7RTM`, iniciar, atalho de inicialização; X360CE: presets para `%PROGRAMDATA%\X360CE`, iniciar, atalho; drivers ViGEmBus + HidHide; PPJoy) e **Modos da máquina** (resetar emuladores, GAMEBOX, ARCADE, LPT Switch e cópia dos XMLs legados de plataformas Windows). A **Simulação** mostra tudo sem tocar em arquivos, registro ou atalhos.
 - **Detecta o que está realmente instalado**: um emulador é *Ativo* somente quando está cadastrado no LaunchBox (`LaunchBox\Data\Emulators.xml`) **e** o executável existe em `Emuladores\...` (ou `Apps\...`). Emuladores presentes mas não cadastrados aparecem como *Presente, não cadastrado* e são ignorados por padrão; apenas "Aplicar somente este" permite configurá-los.
 - **Execução automática na inicialização**: com `RunOnStartup` ativo, o setup completo roda em segundo plano quando o LaunchBox termina de iniciar. Instâncias de recuperação (`-recovery`) nunca executam.
 - **Correção de caminhos antigos**: arquivos de configuração e valores HKCU existentes são lidos, e somente os campos gerenciados que apontam para um local antigo (incluindo caminhos legados `S:\Jogos\ROMS\...`) são reposicionados para as raízes atuais. Comentários, formatação, codificação, BOM, configurações do usuário, controles, atalhos, perfis de controle e chaves não relacionadas permanecem intactos.
@@ -232,6 +250,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 - **Templates editáveis**: ficam em `Templates\<emulador>\` na pasta do plugin. "Restaurar template" regera o arquivo a partir do template (mantendo o original como `.bak`).
 - **Interface bilíngue**: inglês e português do Brasil. `Language: "auto"` segue a cultura da interface do Windows (`pt*` → `pt-BR`, caso contrário `en`); `"en"` e `"pt-BR"` também podem ser escolhidos nas configurações.
 - **Integração RomM somente leitura**: o plugin lê `RomsPath` do `settings.json` do plugin RomM LaunchBox Integration e nunca grava nesse arquivo.
+- **Ferramentas autocontidas**: `Modes\` traz os XMLs e scripts-base dos modos (os scripts gerados ficam em `Modes\Generated\`, ignorado) e `Vendor\README.md` lista os instaladores/presets esperados em `Vendor\Dependencies`, `Vendor\Portals`, `Vendor\Controllers` e `Vendor\Controllers\X360CE`. Binários em `Vendor\` nunca são commitados nem vão para as releases.
 
 ### Resolução da raiz de ROM
 
@@ -281,12 +300,25 @@ Arquivos somente-semeadura (como `wrapper.json` do Vita3K) são criados apenas q
 
    Ou informe outra pasta: `.\scripts\Deploy-Plugin.ps1 -PluginDir 'C:\LaunchBox\Plugins\Gamebox Emulator Setup'`.
 
-   O script copia os binários do plugin, `EmulatorSetup.CLI.exe`, `Locales`, `Templates` e `Images`, faz backup dos binários/templates anteriores na pasta do plugin e cria um `settings.json` padrão apenas se ainda não existir. Ele nunca sobrescreve `settings.json`, `Logs` ou `Backups`.
+   O script copia os binários do plugin, `EmulatorSetup.CLI.exe`, `Locales`, `Templates`, `Images`, `Modes` e `Vendor\README.md`, faz backup dos binários/templates/modes anteriores na pasta do plugin e cria um `settings.json` padrão apenas se ainda não existir. Ele nunca sobrescreve `settings.json`, `Logs`, `Backups` nem o conteúdo de `Vendor`. Use `-MigrateLegacyConfig` para copiar os antigos `_Config\_dependencias`, `_portais` e `_joystick` para `Vendor\` sem sobrescrever arquivos existentes.
 
-3. Abra o LaunchBox. O menu Tools passa a ter **Gamebox: Configurar Emuladores** e **Gamebox: Emulators** (o texto em inglês) / **Gamebox: Emuladores** conforme o idioma.
+3. Abra o LaunchBox. O menu Tools passa a ter **Gamebox: Configurar Emuladores**, **Gamebox: Emulators** (o texto em inglês) / **Gamebox: Emuladores** conforme o idioma e **Gamebox: Ferramentas**.
 4. Abra **Gamebox: Configurar Emuladores**, confira o resumo do ambiente, use primeiro a **Simulação** e depois **Executar setup**.
 
 A instalação manual pelo ZIP de release é a mesma: extraia a pasta `Gamebox Emulator Setup` em `LaunchBox\Plugins\`.
+
+### Ferramentas de apoio (`Gamebox: Ferramentas`)
+
+Os antigos scripts auxiliares de `_Config` foram refeitos dentro do plugin. Nada é baixado: os instaladores/presets esperados estão listados em `Vendor\README.md` e o usuário os coloca na pasta do plugin.
+
+| Aba | O que faz |
+|-----|-----------|
+| **Dependências** | Lista os 15 instaladores de runtime/redistribuíveis de `Vendor\Dependencies` na ordem legada; executa os marcados (arquivos ausentes são reportados, nunca baixados). |
+| **Portais de lojas** | Lista os 9 instaladores de lojas de `Vendor\Portals`; pacotes `.msi` rodam via `msiexec.exe /i "<arquivo>"`. |
+| **Controles** | XPadder: adiciona `WIN7RTM` na camada AppCompat HKCU (mesclando, com backup do registro em `Backups\Controllers`), inicia o XPadder e cria `%APPDATA%\...\Startup\XPADDER.lnk`. X360CE: copia os presets de `Vendor\Controllers\X360CE\Settings` para `%PROGRAMDATA%\X360CE\Settings` (com backup antes de substituir), inicia o X360CE e cria `X360CE.lnk`. Instala também ViGEmBus + HidHide de `Vendor\Controllers` e PPJoy de `Apps\PPJoy\PPJoySetup-0.8.4.6.exe`. |
+| **Modos da máquina** | Copia `Modes\Emulators.xml[.arcade|.lptswitch]` para `LaunchBox\Data\Emulators.xml` (backup em `Backups\Modes`), gera `Modes\Generated\ArcadeBoot.bat` / `LPTSwitchBoot.bat` trocando `%1` pela raiz de instalação, cria os atalhos de inicialização `BIGBOX.lnk`, `ArcadeBoot.lnk` e `LPTSwitchBoot.lnk` (`.lnk` padrão; atalhos legados sem extensão não são tocados) e copia os XMLs legados Windows/Windows MUGEN/Windows Rhythm Games para `LaunchBox\Data\Platforms\<nome>.xml` com backup. |
+
+A **Simulação** global mostra todas as ações sem gravar arquivos, registro ou atalhos. Emuladores sem executável são reportados como *Ausente* e ignorados.
 
 ### Configurações
 
@@ -340,12 +372,14 @@ EmulatorSetup.CLI.exe repair [--root <raizInstalacao>] [--emulator <chave>]... [
 
 | Caminho | Conteúdo |
 |---------|----------|
-| `EmulatorSetup.Core` | Motor, catálogo, templates/correção, resolução de caminhos, registro, relatórios, idiomas |
-| `EmulatorSetup.UI` | Formulários WinForms (configuração, lista, detalhe, visualizador de log) |
+| `EmulatorSetup.Core` | Motor, catálogo, templates/correção, resolução de caminhos, registro, relatórios, idiomas, serviços das ferramentas |
+| `EmulatorSetup.UI` | Formulários WinForms (configuração, lista, detalhe, visualizador de log, ferramentas) |
 | `EmulatorSetup.Plugin` | Pontos de entrada do plugin LaunchBox/Big Box, menus e evento de inicialização |
 | `EmulatorSetup.CLI` | Interface de linha de comando |
 | `EmulatorSetup.Tests` | Testes xUnit (net48) |
 | `Templates` | Templates editáveis por emulador com tokens |
+| `Modes` | XMLs e scripts-base dos modos GAMEBOX/ARCADE/LPT Switch (scripts gerados em `Modes\Generated\`) |
+| `Vendor` | Instaladores/presets do usuário (ignorados pelo Git, exceto `Vendor\README.md`) |
 | `Images` | `ico.ico` e `ico.png` usados nos itens de menu |
 | `scripts` | `Deploy-Plugin.ps1` |
 | `lib\LaunchBox` | Referência `Unbroken.LaunchBox.Plugins.dll` |

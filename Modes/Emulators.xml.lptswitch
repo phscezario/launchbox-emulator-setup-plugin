@@ -1,0 +1,1428 @@
+<?xml version="1.0" standalone="yes"?>
+<LaunchBox>
+  <EmulatorPlatform>
+    <Emulator>990bf284-69af-49ef-8a40-4953cd7e7a28</Emulator>
+    <Platform>Nintendo GameCube</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>990bf284-69af-49ef-8a40-4953cd7e7a28</Emulator>
+    <Platform>Nintendo Wii</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0e542fb6-3c2a-4936-965a-84106163721a</Emulator>
+    <Platform>Sony PSP</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>735ca478-cd75-49c0-9230-7890dfcbe92b</Emulator>
+    <Platform>Sony Playstation</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>5d1bdbd7-2e89-4a32-a841-8b2035d11581</Emulator>
+    <Platform>Super Nintendo Entertainment System</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+    <EmulatorPlatform>
+    <Emulator>a7b1d698-a395-4ee8-b55b-032df70dd240</Emulator>
+    <Platform>Microsoft Xbox 360</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>a4cd18ff-256a-43ed-a084-04712a971875</Emulator>
+    <Platform>Nintendo 3DS</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>4562e3af-9b58-4dde-a6de-c36e8488a95a</Emulator>
+    <Platform>Sega Saturn</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>b50ac911-9ec2-486a-8508-094ab7bcd9e1</Emulator>
+    <Platform>Arcade</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>b50ac911-9ec2-486a-8508-094ab7bcd9e1</Emulator>
+    <Platform>SNK Neo Geo</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>3823b3c6-7afb-48fd-b602-42f0cac52e29</Emulator>
+    <Platform>Microsoft Xbox</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>eb567a9f-d621-4408-8ca2-7406747ed080</Emulator>
+    <Platform>Nintendo 64</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>53e2f2c3-b74e-43e0-895c-eb5b5f02e98d</Emulator>
+    <Platform>Pinball</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>6a6cd13d-4772-4708-98a5-96b9a4da0070</Emulator>
+    <Platform>Famicom</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>26815cbc-a551-4845-93a9-5796b322b8d3</Emulator>
+    <Platform>Nintendo Game Boy Advance</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>26815cbc-a551-4845-93a9-5796b322b8d3</Emulator>
+    <Platform>Nintendo Game Boy Color</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>66135f02-c4e3-48bf-8962-3bb3992c4fa0</Emulator>
+    <Platform>Nintendo DS</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>87d93597-8d9a-40eb-a3d2-e0662e54c611</Emulator>
+    <Platform>Nintendo Wii U</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>421f6a86-6cea-4ac7-a7ae-414fb691d97a</Emulator>
+    <Platform>Neo Geo Pocket</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</Emulator>
+    <Platform>Master System</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</Emulator>
+    <Platform>Mega Drive</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</Emulator>
+    <Platform>Sega 32X</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</Emulator>
+    <Platform>Sega CD</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</Emulator>
+    <Platform>Sega Game Gear</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</Emulator>
+    <Platform>Sega SG-1000</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>7fbc7d40-ada9-47ab-82fa-2cac03aed2d8</Emulator>
+    <Platform>Arcade</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>7fbc7d40-ada9-47ab-82fa-2cac03aed2d8</Emulator>
+    <Platform>Neo Geo</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>7fbc7d40-ada9-47ab-82fa-2cac03aed2d8</Emulator>
+    <Platform>Sammy Atomiswave</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>7fbc7d40-ada9-47ab-82fa-2cac03aed2d8</Emulator>
+    <Platform>SNK Neo Geo</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>2ff915bb-c585-4798-ab8b-eea7a2af33ab</Emulator>
+    <Platform>Sony Playstation 3</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>1d583b91-ce22-45d2-9fc2-5602572a1514</Emulator>
+    <Platform>Taito Type X</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>7976a3e7-0c47-43c0-bb6d-256495771148</Emulator>
+    <Platform>Arcade</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>0bdf95ba-31b8-479b-9a61-7e92fb9a2d5f</Emulator>
+    <Platform>WonderSwan Color</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>09099eb4-d108-4651-950f-d8e0ff231978</Emulator>
+    <Platform>Sony Playstation 2</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>83e33666-20a0-4b2f-9f55-8daf044167c4</Emulator>
+    <Platform>Nintendo Wii</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>93281dc2-2b29-4a29-9eb9-8e740da23aef</Emulator>
+    <Platform>Nintendo Game Boy Advance</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>93281dc2-2b29-4a29-9eb9-8e740da23aef</Emulator>
+    <Platform>Nintendo Game Boy Color</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>bba393f2-80bb-4ae9-b519-458d48bdf92c</Emulator>
+    <Platform>Sega Saturn</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>e13a22bb-bf24-4145-973c-ab02aaebe0d4</Emulator>
+    <Platform>Arcade</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>e13a22bb-bf24-4145-973c-ab02aaebe0d4</Emulator>
+    <Platform>Neo Geo</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>e13a22bb-bf24-4145-973c-ab02aaebe0d4</Emulator>
+    <Platform>SNK Neo Geo</Platform>
+    <CommandLine />
+    <Default>false</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>08fb6a1f-8631-4098-9c7d-4476319f9fcd</Emulator>
+    <Platform>Sammy Atomiswave</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>08fb6a1f-8631-4098-9c7d-4476319f9fcd</Emulator>
+    <Platform>Sega Dreamcast</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <EmulatorPlatform>
+    <Emulator>08fb6a1f-8631-4098-9c7d-4476319f9fcd</Emulator>
+    <Platform>Sega Naomi</Platform>
+    <CommandLine />
+    <Default>true</Default>
+    <M3uDiscLoadEnabled>false</M3uDiscLoadEnabled>
+    <AutoExtract>false</AutoExtract>
+  </EmulatorPlatform>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\GameCube&amp;Wii\Dolphin.exe</ApplicationPath>
+    <CommandLine>-b -e</CommandLine>
+    <DefaultPlatform />
+    <ID>990bf284-69af-49ef-8a40-4953cd7e7a28</ID>
+    <Title>Dolphin</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Dolphin Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" gamecubeWii upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\PSP\PPSSPPWindows64.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>0e542fb6-3c2a-4936-965a-84106163721a</ID>
+    <Title>PPSSPP</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; PPSSPP Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" psp upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\NeoGeoPocket\mednafen.exe</ApplicationPath>
+    <CommandLine />
+    <ID>421f6a86-6cea-4ac7-a7ae-414fb691d97a</ID>
+    <Title>Mednafen</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Mednafe Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade1KEYS.xpadderprofile Profiles\arcade2KEYS.xpadderprofile /m
+sleep, 3000
+Send !{ENTER}
+$Esc::
+{
+	Run, taskkill /f /im Xpadder.exe
+  Sleep, 2000
+  Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade1.xpadderprofile Profiles\arcade2.xpadderprofile /m
+	Process, Close, {{{StartupEXE}}}
+	Run, "..\Apps\SaveSync\Loader.exe" AutoSaveSyncEmulators.bat neogeoPocket upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>false</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+    <SkipVersionCheck>false</SkipVersionCheck>
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\PS1\ePSXe.exe</ApplicationPath>
+    <CommandLine>-nogui -slowboot -loadbin</CommandLine>
+    <DefaultPlatform />
+    <ID>735ca478-cd75-49c0-9230-7890dfcbe92b</ID>
+    <Title>ePSXe</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; ePSXe Comment line
+sleep, 3000
+Send !{Enter}
+$Esc::
+{
+	Send !{F4}
+	sleep, 1000
+	Send {Enter}
+	Run, "..\Apps\SaveSync\AutoSaveSync.bat" ps1 upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\SNES\snes9x-x64.exe</ApplicationPath>
+    <CommandLine>-fullscreen</CommandLine>
+    <DefaultPlatform />
+    <ID>5d1bdbd7-2e89-4a32-a841-8b2035d11581</ID>
+    <Title>Snes9x</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Snes9x Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2KEYS.xpadderprofile Profiles\arcade1KEYS.xpadderprofile /m
+$Esc::
+{
+	Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2.xpadderprofile Profiles\arcade1.xpadderprofile /m
+	Send ^q
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" snes upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\3DS\nightly-mingw\citra-qt.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>a4cd18ff-256a-43ed-a084-04712a971875</ID>
+    <Title>Citra</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Citra Comment line
+sleep, 3000
+MouseClick, left, -255, -1080
+Send {F11}
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" 3ds upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\SegaSaturn\_Yabause\yabause.exe</ApplicationPath>
+    <CommandLine>-a -i</CommandLine>
+    <DefaultPlatform />
+    <ID>4562e3af-9b58-4dde-a6de-c36e8488a95a</ID>
+    <Title>Yabause</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Yabause Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2KEYS.xpadderprofile Profiles\arcade1KEYS.xpadderprofile /m
+Sleep, 5000
+SetKeyDelay, -1, 110
+Send !{Enter}
+Return
+$Esc::
+{
+	Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2.xpadderprofile Profiles\arcade1.xpadderprofile /m
+ 	WinClose, ahk_exe {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" segaSaturn upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+    <Emulator>
+    <ApplicationPath>..\Emuladores\Arcade\_FinalBurnNeo\fbneo.exe</ApplicationPath>
+    <CommandLine />
+    <ID>b50ac911-9ec2-486a-8508-094ab7bcd9e1</ID>
+    <Title>FinalBurn Neo</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>true</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; FinalBurn Neo Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" arcade upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>false</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\Xbox\xemu.exe</ApplicationPath>
+    <CommandLine>-full-screen -dvd_path</CommandLine>
+    <ID>3823b3c6-7afb-48fd-b602-42f0cac52e29</ID>
+    <Title>Xemu</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Xemu Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" xbox upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>false</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\N64\Project64.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>eb567a9f-d621-4408-8ca2-7406747ed080</ID>
+    <Title>Project64</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Project64 Comment line
+$Esc::
+{
+	WinClose, ahk_exe {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" n64 upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>8000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+    <Emulator>
+    <ApplicationPath>..\Emuladores\Xbox360\xenia.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>a7b1d698-a395-4ee8-b55b-032df70dd240</ID>
+    <Title>Xenia</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Xenia Comment line
+sleep, 3000
+Send {F11}
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" xbox360 upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\Switch\yuzu.exe</ApplicationPath>
+    <CommandLine />
+    <ID>f2ab4fd0-eaee-4774-bb69-5572882d2b0c</ID>
+    <Title>Yuzu</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Yuzu Comment line
+sleep, 3000
+Send {F11}
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" switch upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>false</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\GameCube&amp;Wii\Dolphin.exe</ApplicationPath>
+    <CommandLine>-b -e</CommandLine>
+    <DefaultPlatform />
+    <ID>83e33666-20a0-4b2f-9f55-8daf044167c4</ID>
+    <Title>Dolphin - WiiRemote</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Dolphin WiiRemote Comment line
+Run, "..\Apps\EmulatorExtensions\dolphin\WiiRemote.exe" ativar, , Hide
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+	Run, "..\Apps\EmulatorExtensions\dolphin\WiiRemote.exe" desativar, , Hide
+	Run, "..\Apps\SaveSync\Loader.exe" AutoSaveSyncEmulators.bat gamecubeWii upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript>; No script is required for pausing Dolphin</PauseAutoHotkeyScript>
+    <ResumeAutoHotkeyScript>; No script is required for resuming Dolphin</ResumeAutoHotkeyScript>
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+    <SkipVersionCheck>false</SkipVersionCheck>
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\VisualPinball\VPinball995.exe</ApplicationPath>
+    <CommandLine>/play</CommandLine>
+    <DefaultPlatform />
+    <ID>53e2f2c3-b74e-43e0-895c-eb5b5f02e98d</ID>
+    <Title>Visual Pinball</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; VisualPinball Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\pinball2.xpadderprofile Profiles\pinball1.xpadderprofile /m
+$Esc::
+{
+	Send {q}
+	Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2.xpadderprofile Profiles\arcade1.xpadderprofile /m
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" pinball upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\NES\VirtuaNES.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>6a6cd13d-4772-4708-98a5-96b9a4da0070</ID>
+    <Title>VirtuaNES</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; VitualNES Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" nes upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\GBA\VisualBoyAdvance.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>26815cbc-a551-4845-93a9-5796b322b8d3</ID>
+    <Title>VisualBoyAdvance</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; VisualBoyAdvance Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2KEYS.xpadderprofile Profiles\arcade1KEYS.xpadderprofile /m
+$Esc::
+{
+	Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2.xpadderprofile Profiles\arcade1.xpadderprofile /m
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" gba upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\NDS\melonDS.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>66135f02-c4e3-48bf-8962-3bb3992c4fa0</ID>
+    <Title>MelonDS</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; MelonDS Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" nds upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\WiiU\Cemu.exe</ApplicationPath>
+    <CommandLine>-f -g</CommandLine>
+    <DefaultPlatform />
+    <ID>87d93597-8d9a-40eb-a3d2-e0662e54c611</ID>
+    <Title>Cemu</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Cemu Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" wiiU upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\SEGA\Fusion.exe</ApplicationPath>
+    <CommandLine>-auto -fullscreen</CommandLine>
+    <DefaultPlatform />
+    <ID>0a7627ff-b5e9-4bd6-806a-8579b2c1f686</ID>
+    <Title>Kega Fusion</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Fusion Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" sega upload
+}
+$F3::
+{
+	Send %A_Tab%
+	return
+}
+$F1::
+{
+	Send !{g}	
+	return
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\Arcade\mame.exe</ApplicationPath>
+    <CommandLine>-keyboardprovider dinput</CommandLine>
+    <DefaultPlatform />
+    <ID>7fbc7d40-ada9-47ab-82fa-2cac03aed2d8</ID>
+    <Title>MAME</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; MAME Comment line
+$Esc::
+{
+	Send {Esc}
+	Run, "..\Apps\SaveSync\AutoSaveSync.bat" arcade upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\PS3\rpcs3.exe</ApplicationPath>
+    <CommandLine>--no-gui</CommandLine>
+    <ID>2ff915bb-c585-4798-ab8b-eea7a2af33ab</ID>
+    <Title>RPCS3</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; RPCS3 Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" ps3 upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>false</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\TaitoX\TeknoParrotUi.exe</ApplicationPath>
+    <CommandLine>--startMinimized --profile=</CommandLine>
+    <DefaultPlatform />
+    <ID>1d583b91-ce22-45d2-9fc2-5602572a1514</ID>
+    <Title>TeknoParrot</Title>
+    <NoQuotes>true</NoQuotes>
+    <NoSpace>true</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>true</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; TecnoParrot Comment line
+$Esc::
+{
+	Send {Esc}
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\Arcade\_Supermodel\Supermodel.exe</ApplicationPath>
+    <CommandLine>-fullscreen -res=1024,768</CommandLine>
+    <DefaultPlatform />
+    <ID>7976a3e7-0c47-43c0-bb6d-256495771148</ID>
+    <Title>Supermodel</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Supermodel Comment line
+sleep, 3000
+Send !{i}
+$Esc::
+{
+	Send {Esc}
+	Run, "..\Apps\SaveSync\AutoSaveSync.bat" arcade upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\WonderSwan\Oswan.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>0bdf95ba-31b8-479b-9a61-7e92fb9a2d5f</ID>
+    <Title>Oswan</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Oswan Comment line
+sleep, 3000
+Send {f3}
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" wonderSwan upload
+}
+$F3::
+{
+	Send ^r
+	return
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\PS2\pcsx2.exe</ApplicationPath>
+    <CommandLine>--fullscreen</CommandLine>
+    <DefaultPlatform />
+    <ID>09099eb4-d108-4651-950f-d8e0ff231978</ID>
+    <Title>PCSX2</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>true</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; PCSX2 Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" ps2 upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\GBA\visualboyadvance-m.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>93281dc2-2b29-4a29-9eb9-8e740da23aef</ID>
+    <Title>VisualBoyAdvance-M</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; VisualBoyAdvanceM Comment line
+$Esc::
+{
+	Process, Close, {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" gba upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>true</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\SegaSaturn\SSF.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>bba393f2-80bb-4ae9-b519-458d48bdf92c</ID>
+    <Title>SSF</Title>
+    <NoQuotes>true</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; SSF Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2KEYS.xpadderprofile Profiles\arcade1KEYS.xpadderprofile /m
+Sleep, 5000
+SetKeyDelay, -1, 110
+Send !{Enter}
+Return
+$Esc::
+{
+	Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2.xpadderprofile Profiles\arcade1.xpadderprofile /m
+ 	WinClose, ahk_exe {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" segaSaturn upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\Arcade\_WinKawaks\WinKawaks.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>e13a22bb-bf24-4145-973c-ab02aaebe0d4</ID>
+    <Title>WinKawaks</Title>
+    <NoQuotes>true</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>true</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; WinKawaks Comment line
+Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2KEYS.xpadderprofile Profiles\arcade1KEYS.xpadderprofile /m
+sleep, 3000
+Send %A_Tab%
+sleep, 3000
+Send #{up}
+$Esc::
+{
+	Run, "..\Apps\XPADDER\Xpadder.exe" Profiles\arcade2.xpadderprofile Profiles\arcade1.xpadderprofile /m
+	Process, Close, {{{StartupEXE}}}
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>false</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>false</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+  <Emulator>
+    <ApplicationPath>..\Emuladores\Dreamcast\flycast.exe</ApplicationPath>
+    <CommandLine />
+    <DefaultPlatform />
+    <ID>08fb6a1f-8631-4098-9c7d-4476319f9fcd</ID>
+    <Title>Flycast</Title>
+    <NoQuotes>false</NoQuotes>
+    <NoSpace>false</NoSpace>
+    <HideConsole>false</HideConsole>
+    <FileNameWithoutExtensionAndPath>false</FileNameWithoutExtensionAndPath>
+    <AutoHotkeyScript>; Flycast Comment line
+$Esc::
+{
+	WinClose, ahk_exe {{{StartupEXE}}}
+  Run, "..\Apps\SaveSync\AutoSaveSync.bat" dreamcast upload
+}</AutoHotkeyScript>
+    <AutoExtract>false</AutoExtract>
+    <UseStartupScreen>true</UseStartupScreen>
+    <HideAllNonExclusiveFullscreenWindows>false</HideAllNonExclusiveFullscreenWindows>
+    <StartupLoadDelay>5000</StartupLoadDelay>
+    <HideMouseCursorInGame>false</HideMouseCursorInGame>
+    <DisableShutdownScreen>false</DisableShutdownScreen>
+    <AggressiveWindowHiding>false</AggressiveWindowHiding>
+    <UsePauseScreen>true</UsePauseScreen>
+    <PauseAutoHotkeyScript />
+    <ResumeAutoHotkeyScript />
+    <DefaultPauseSettingsPushed>true</DefaultPauseSettingsPushed>
+    <SuspendProcessOnPause>true</SuspendProcessOnPause>
+    <ForcefulPauseScreenActivation>true</ForcefulPauseScreenActivation>
+    <LoadStateAutoHotkeyScript />
+    <SaveStateAutoHotkeyScript />
+    <ResetAutoHotkeyScript />
+    <SwapDiscsAutoHotkeyScript />
+    <ExitAutoHotkeyScript />
+  </Emulator>
+</LaunchBox>

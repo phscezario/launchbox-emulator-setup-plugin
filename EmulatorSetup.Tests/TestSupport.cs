@@ -21,6 +21,7 @@ namespace EmulatorSetup.Tests
         public string AppData { get; }
         public string LocalAppData { get; }
         public string Documents { get; }
+        public string ProgramData { get; }
         public string TemplatesDir { get; }
         public LaunchBoxPaths Paths { get; }
 
@@ -32,11 +33,13 @@ namespace EmulatorSetup.Tests
             AppData = Path.Combine(baseDir, "appdata");
             LocalAppData = Path.Combine(baseDir, "localappdata");
             Documents = Path.Combine(baseDir, "documents");
+            ProgramData = Path.Combine(baseDir, "programdata");
 
             Directory.CreateDirectory(Path.Combine(Root, "LaunchBox", "Data"));
             Directory.CreateDirectory(AppData);
             Directory.CreateDirectory(LocalAppData);
             Directory.CreateDirectory(Documents);
+            Directory.CreateDirectory(ProgramData);
 
             var templatesSource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates");
             TemplatesDir = copyTemplatesToPlugin
@@ -48,7 +51,7 @@ namespace EmulatorSetup.Tests
                 CopyDirectory(templatesSource, TemplatesDir);
             }
 
-            Paths = new LaunchBoxPaths(Root, AppData, LocalAppData, Documents, AppDomain.CurrentDomain.BaseDirectory);
+            Paths = new LaunchBoxPaths(Root, AppData, LocalAppData, Documents, AppDomain.CurrentDomain.BaseDirectory, ProgramData);
         }
 
         public string Exe(string relativePath)

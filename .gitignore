@@ -80,3 +80,12 @@ project.fragment.lock.json
 
 # opencode
 .opencode/
+
+# Local third-party installers placed inside the plugin folder.
+# Only the catalog README is tracked; binaries stay out of Git and releases.
+Vendor/*
+!Vendor/README.md
+
+# Boot scripts generated at runtime from Modes\*BaseFile.bat.
+Modes/Generated/
+
