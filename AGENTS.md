@@ -23,7 +23,7 @@ installation/ROM paths in place. It never deletes files or user settings.
 | `EmulatorSetup.UI` | WinForms forms (configure, emulator list, detail, log viewer, tools) |
 | `EmulatorSetup.Plugin` | `ISystemEventsPlugin` entry point, Tools menu items, startup run |
 | `EmulatorSetup.CLI` | `list`, `detect`, `repair` commands |
-| `EmulatorSetup.Tests` | xUnit tests (94 passing) |
+| `EmulatorSetup.Tests` | xUnit tests (100 passing) |
 
 ## Build and test
 
@@ -62,8 +62,15 @@ already provides it, matching the RomM plugin's deployment.
   (`<root>\LaunchBox\Core` → `<root>`), with injectable user folders for tests.
 - ROM root resolution order: per-emulator override → global `RomsPath` →
   RomM plugin `settings.json` `RomsPath` + `\romm\roms` → inferred from
-  `IGame.ApplicationPath` → `<root>\Roms\romm\roms`. The RomM settings file is
-  read-only; never write to it.
+  `IGame.ApplicationPath` → `<root>\Roms\romm\roms`. `EmulatorCatalog` maps each
+  emulator key to its system folder(s) below `romm\roms` (`RommSubfolder` /
+  `RommSubfolders`, matching `\\Server-ByakkoKa\roms`); `RomRootResolver.Resolve`
+  appends the primary folder to the resolved base and returns both the
+  per-emulator `Path` and the shared `BasePath` (an override may already include
+  one of the emulator's system folders). `SetupRunner` reports `Path` and
+  renders templates with `BasePath` because templates append their own system
+  folder (e.g. `{{RomRoot}}\WiiU`). The RomM settings file is read-only; never
+  write to it.
 - Active emulator = registered in `LaunchBox\Data\Emulators.xml` **and**
   executable present. Present-but-unregistered is skipped by default.
 - `EmulatorCatalog` has 24 definitions; 23 have templates; RetroArch has no
@@ -71,6 +78,10 @@ already provides it, matching the RomM plugin's deployment.
 - Templates live in `Templates\<emulator>\...` (407 files) and are editable.
   Do not add caches, NAND dumps, `yuzu\keys`, `psvita\sce_pfs-cache`,
   `telemetry_id`, `window_state.ini`, `get-config.bat`, or `wrapper.json`.
+  MAME's template searches the actual share arcade folders (`ArcadeClassics`,
+  `ArcadeHacks`, `ArcadeMisc`, `Cave`, `CPS`, `NeoGeo`, `Naomi`, `Atomiswave`,
+  `Model2`, `STV`, `System22`); `PlatformLayout` maps platform names to those
+  same folders.
 - Managed-field patching:
   - INI/Qt INI: `key=value` qualified by `[section]`
   - XML: element text qualified by full element path
@@ -117,8 +128,13 @@ already provides it, matching the RomM plugin's deployment.
 - `settings.json` keys: `InputType`, `PinballWidth`, `PinballHeight`,
   `RunOnStartup`, `AdoptRommRomsPath`, `RomsPath`, `Language`, `Emulators`.
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 
+- Branch `release/romm-paths`: per-emulator ROM root now appends the system
+  subfolder below `romm\roms` (mapping in `EmulatorCatalog`); MAME template and
+  `PlatformLayout` use the real share folder names instead of `Arcade` /
+  `NeoGeo64`. Templates still receive the shared base root, keeping
+  `gamebox-sync-setup` compatible.
 - Plugin icon replaced with a generic game controller (`Images\ico.png` and
   multi-size `Images\ico.ico`); menu items now return independent bitmap
   instances (never a shared cached `Image`, since LaunchBox may dispose it) and
@@ -127,7 +143,7 @@ already provides it, matching the RomM plugin's deployment.
   (en/pt-BR locale keys in parity); all forms now scale with DPI and fit
   columns/content without clipping (verified at 144 DPI / 150% with screenshots).
 - Release build: 0 warnings / 0 errors.
-- Tests: 94/94 passing.
+- Tests: 100/100 passing.
 - Plugin deployed to the live LaunchBox install with default `settings.json`;
   30 legacy support files copied into `Vendor` (Dependencies, Portals,
   Controllers + X360CE Settings) via `Deploy-Plugin.ps1 -MigrateLegacyConfig`.

@@ -76,33 +76,118 @@ namespace EmulatorSetup.Tests
                 const string detected = @"H:\Detected\romm\roms";
 
                 var resolution = RomRootResolver.Resolve(settings, "yuzu", romm, paths, detected);
-                Assert.Equal(@"E:\Yuzu", resolution.Path);
+                Assert.Equal(@"E:\Yuzu\Switch", resolution.Path);
+                Assert.Equal(@"E:\Yuzu", resolution.BasePath);
                 Assert.Equal(RomRootSource.Override, resolution.Source);
                 Assert.Equal("source.override", resolution.SourceKey);
 
                 // Another emulator inherits the global setting.
                 resolution = RomRootResolver.Resolve(settings, "cemu", romm, paths, detected);
-                Assert.Equal(@"F:\Global", resolution.Path);
+                Assert.Equal(@"F:\Global\WiiU", resolution.Path);
+                Assert.Equal(@"F:\Global", resolution.BasePath);
                 Assert.Equal(RomRootSource.Global, resolution.Source);
                 Assert.Equal("source.global", resolution.SourceKey);
 
                 settings.RomsPath = string.Empty;
                 resolution = RomRootResolver.Resolve(settings, "cemu", romm, paths, detected);
-                Assert.Equal(@"G:\Romm\romm\roms", resolution.Path);
+                Assert.Equal(@"G:\Romm\romm\roms\WiiU", resolution.Path);
+                Assert.Equal(@"G:\Romm\romm\roms", resolution.BasePath);
                 Assert.Equal(RomRootSource.Romm, resolution.Source);
                 Assert.Equal("source.romm", resolution.SourceKey);
 
                 settings.AdoptRommRomsPath = false;
                 resolution = RomRootResolver.Resolve(settings, "cemu", romm, paths, detected);
-                Assert.Equal(detected, resolution.Path);
+                Assert.Equal(detected + @"\WiiU", resolution.Path);
+                Assert.Equal(detected, resolution.BasePath);
                 Assert.Equal(RomRootSource.Detected, resolution.Source);
                 Assert.Equal("source.detected", resolution.SourceKey);
 
                 resolution = RomRootResolver.Resolve(settings, "cemu", romm, paths, null);
-                Assert.Equal(Path.Combine(box.Root, "Roms", "romm", "roms"), resolution.Path);
+                Assert.Equal(Path.Combine(box.Root, "Roms", "romm", "roms", "WiiU"), resolution.Path);
+                Assert.Equal(Path.Combine(box.Root, "Roms", "romm", "roms"), resolution.BasePath);
                 Assert.Equal(RomRootSource.Default, resolution.Source);
                 Assert.Equal("source.default", resolution.SourceKey);
             }
+        }
+
+        [Fact]
+        public void RomRootResolver_accepts_an_override_or_global_path_that_already_includes_the_system_folder()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var settings = Settings();
+                settings.SetOverride("yuzu", new EmulatorOverride { RomsPath = @"E:\Yuzu\Switch" });
+                settings.RomsPath = @"F:\Global\WiiU";
+                var romm = new RommSettingsInfo { Found = true, RomsPath = @"G:\Romm" };
+
+                var yuzu = RomRootResolver.Resolve(settings, "yuzu", romm, box.Paths);
+                Assert.Equal(@"E:\Yuzu\Switch", yuzu.Path);
+                Assert.Equal(@"E:\Yuzu", yuzu.BasePath);
+
+                var cemu = RomRootResolver.Resolve(settings, "cemu", romm, box.Paths);
+                Assert.Equal(@"F:\Global\WiiU", cemu.Path);
+                Assert.Equal(@"F:\Global", cemu.BasePath);
+            }
+        }
+
+        [Fact]
+        public void RomRootResolver_recognizes_secondary_system_folders_for_multi_system_emulators()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var settings = Settings();
+                settings.SetOverride("dolphin", new EmulatorOverride { RomsPath = @"E:\Dolphin\Wii" });
+                settings.SetOverride("mame", new EmulatorOverride { RomsPath = @"F:\Mame\CPS" });
+                var romm = new RommSettingsInfo { Found = true, RomsPath = @"G:\Romm" };
+
+                var dolphin = RomRootResolver.Resolve(settings, "dolphin", romm, box.Paths);
+                Assert.Equal(@"E:\Dolphin\Wii", dolphin.Path);
+                Assert.Equal(@"E:\Dolphin", dolphin.BasePath);
+
+                var mame = RomRootResolver.Resolve(settings, "mame", romm, box.Paths);
+                Assert.Equal(@"F:\Mame\CPS", mame.Path);
+                Assert.Equal(@"F:\Mame", mame.BasePath);
+            }
+        }
+
+        [Fact]
+        public void Every_emulator_maps_to_a_real_system_folder_from_the_RomM_layout()
+        {
+            var layout = new[]
+            {
+                "3DS", "ArcadeClassics", "ArcadeHacks", "ArcadeMisc", "Atomiswave", "Cave", "CPS",
+                "Dreamcast", "Gamecube", "GameGear", "GB", "GBA", "GBC", "MasterSystem", "MegaDrive",
+                "Model2", "N64", "Naomi", "NDS", "NeoGeo", "NeoGeoPocket", "NES", "Pinball", "PS1",
+                "PS2", "PS3", "PSP", "PSVita", "Saturn", "Sega32X", "SNES", "STV", "Switch",
+                "System22", "TaitoX", "Wii", "WiiU", "WindowsGameEngine", "WindowsGames",
+                "WindowsMugen", "WonderSwan", "Xbox", "Xbox360"
+            };
+
+            foreach (var definition in EmulatorCatalog.All)
+            {
+                if (!definition.ManagesConfiguration)
+                {
+                    continue;
+                }
+
+                Assert.False(string.IsNullOrWhiteSpace(definition.RommSubfolder), definition.Key);
+                Assert.NotEmpty(definition.RommSubfolders);
+                Assert.All(definition.RommSubfolders, folder => Assert.Contains(folder, layout));
+            }
+
+            Assert.Equal("GBA", EmulatorCatalog.Find("visualboy").RommSubfolder);
+            Assert.Equal("WiiU", EmulatorCatalog.Find("cemu").RommSubfolder);
+            Assert.Equal("TaitoX", EmulatorCatalog.Find("teknoparrot").RommSubfolder);
+            Assert.Equal(string.Empty, EmulatorCatalog.Find("retroarch").RommSubfolder);
+
+            var mameFolders = EmulatorCatalog.Find("mame").RommSubfolders;
+            Assert.Equal("ArcadeClassics", EmulatorCatalog.Find("mame").RommSubfolder);
+            Assert.Contains("ArcadeHacks", mameFolders);
+            Assert.Contains("ArcadeMisc", mameFolders);
+            Assert.Contains("CPS", mameFolders);
+            Assert.Contains("NeoGeo", mameFolders);
+            Assert.DoesNotContain("Arcade", mameFolders);
+            Assert.DoesNotContain("NeoGeo64", mameFolders);
         }
 
         [Fact]
@@ -115,9 +200,9 @@ namespace EmulatorSetup.Tests
                 settings.SetOverride("cemu", new EmulatorOverride { RomsPath = @"E:\Cemu" });
                 var romm = new RommSettingsInfo { Found = true, RomsPath = @"G:\Romm" };
 
-                Assert.Equal(@"E:\Cemu", RomRootResolver.Resolve(settings, "cemu", romm, box.Paths).Path);
+                Assert.Equal(@"E:\Cemu\WiiU", RomRootResolver.Resolve(settings, "cemu", romm, box.Paths).Path);
                 Assert.Equal(
-                    Path.Combine(box.Root, "Roms", "romm", "roms"),
+                    Path.Combine(box.Root, "Roms", "romm", "roms", "PS3"),
                     RomRootResolver.Resolve(settings, "rpcs3", romm, box.Paths).Path);
             }
         }
@@ -129,6 +214,15 @@ namespace EmulatorSetup.Tests
             Assert.Equal(@"D:\Roms\romm\roms", RomRootResolver.AppendRommRoms(@"D:\Roms\"));
             Assert.Equal(@"D:\Roms\romm\roms", RomRootResolver.AppendRommRoms(@"D:\Roms\romm\roms"));
             Assert.Equal(@"D:\Roms\romm\roms", RomRootResolver.AppendRommRoms(@"D:/Roms/romm/roms/"));
+        }
+
+        [Fact]
+        public void AppendRommRoms_with_system_appends_the_emulator_subfolder_once()
+        {
+            Assert.Equal(@"D:\Roms\romm\roms\GBA", RomRootResolver.AppendRommRoms(@"D:\Roms", "GBA"));
+            Assert.Equal(@"D:\Roms\romm\roms\WiiU", RomRootResolver.AppendRommRoms(@"D:\Roms\romm\roms", "WiiU"));
+            Assert.Equal(@"D:\Roms\romm\roms\GBA", RomRootResolver.AppendRommRoms(@"D:\Roms\romm\roms\GBA", "GBA"));
+            Assert.Equal(@"D:\Roms\romm\roms\PS3", RomRootResolver.AppendRommRoms(@"D:\Roms", "PS3"));
         }
 
         [Fact]

@@ -104,7 +104,7 @@ namespace EmulatorSetup.Tests
                 var cemu = result.Emulators.Single(e => e.Key == "cemu");
                 Assert.True(cemu.Processed);
                 Assert.Equal(EmulatorStatus.Active, cemu.Status);
-                Assert.Equal(@"D:\Roms\romm\roms", cemu.RomRoot);
+                Assert.Equal(@"D:\Roms\romm\roms\WiiU", cemu.RomRoot);
                 Assert.Equal("source.romm", cemu.RomRootSourceKey);
                 Assert.Equal("gamepad", cemu.InputType);
                 Assert.Equal(1280, cemu.PinballWidth);
@@ -257,7 +257,7 @@ namespace EmulatorSetup.Tests
                 var citra = result.Emulators.Single(e => e.Key == "citra");
                 Assert.True(citra.Processed);
                 Assert.Equal(EmulatorStatus.PresentNotRegistered, citra.Status);
-                Assert.Equal(@"D:\Roms\romm\roms", citra.RomRoot);
+                Assert.Equal(@"D:\Roms\romm\roms\3DS", citra.RomRoot);
                 var target = Assert.Single(citra.Targets);
                 Assert.Equal(TargetAction.Create, target.Action);
                 Assert.Equal("detail.seeded", target.Detail);
@@ -275,6 +275,28 @@ namespace EmulatorSetup.Tests
                 Assert.Equal(0, result.ErrorCount);
                 Assert.False(File.Exists(CemuPath(box)));
                 Assert.Empty(store.Writes);
+            }
+        }
+
+        [Fact]
+        public void Mame_template_searches_the_actual_arcade_folders_from_the_RomM_layout()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var context = ExpectedContext(box, @"D:\Roms\romm\roms");
+                var rendered = context.Render(context.Templates.ReadText("mame/mame.ini"));
+
+                foreach (var folder in new[]
+                {
+                    "ArcadeClassics", "ArcadeHacks", "ArcadeMisc", "Cave", "CPS",
+                    "NeoGeo", "Naomi", "Atomiswave", "Model2", "STV", "System22"
+                })
+                {
+                    Assert.Contains(@"D:\Roms\romm\roms\" + folder, rendered);
+                }
+
+                Assert.DoesNotContain(@"\NeoGeo64", rendered);
+                Assert.DoesNotContain(@"\Arcade;", rendered);
             }
         }
 
@@ -327,7 +349,9 @@ namespace EmulatorSetup.Tests
                 var second = runner.Run(settings, options);
 
                 Assert.Equal(1, second.UpdatedCount);
-                var secondTarget = Assert.Single(second.Emulators.Single(e => e.Key == "cemu").Targets);
+                var secondEmulator = second.Emulators.Single(e => e.Key == "cemu");
+                Assert.Equal(@"E:\OtherRoms\WiiU", secondEmulator.RomRoot);
+                var secondTarget = Assert.Single(secondEmulator.Targets);
                 Assert.Equal(TargetAction.Update, secondTarget.Action);
                 Assert.Single(secondTarget.Changes);
                 patched = File.ReadAllText(CemuPath(box), Encoding.UTF8);
@@ -549,6 +573,33 @@ namespace EmulatorSetup.Tests
         }
 
         [Fact]
+        public void Runner_accepts_a_per_emulator_override_that_already_includes_the_system_folder()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                box.Exe(@"Emuladores\WiiU\Cemu.exe");
+                box.Register(("Cemu", @"Emuladores\WiiU\Cemu.exe"));
+                box.WriteRommSettings(@"D:\Roms");
+
+                var settings = new PluginSettings();
+                settings.SetOverride("cemu", new EmulatorOverride { RomsPath = @"E:\OtherRoms\WiiU" });
+
+                var result = new SetupRunner(box.Paths).Run(settings, new RunOptions
+                {
+                    RegistryStore = new FakeRegistryStore()
+                });
+
+                Assert.Equal(0, result.ErrorCount);
+                var cemu = result.Emulators.Single(e => e.Key == "cemu");
+                Assert.Equal(@"E:\OtherRoms\WiiU", cemu.RomRoot);
+                Assert.Equal("source.override", cemu.RomRootSourceKey);
+                var patched = File.ReadAllText(CemuPath(box), Encoding.UTF8);
+                Assert.Contains("<Entry>E:\\OtherRoms\\WiiU</Entry>", patched);
+                Assert.DoesNotContain("WiiU\\WiiU", patched);
+            }
+        }
+
+        [Fact]
         public void Runner_uses_the_Games_xml_hint_when_RomM_settings_are_absent()
         {
             using (var box = new TempLaunchBox())
@@ -568,7 +619,7 @@ namespace EmulatorSetup.Tests
                 Assert.Equal(@"X:\Games\Roms\romm\roms", result.DetectedRomRootHint);
                 Assert.Equal(0, result.ErrorCount);
                 var cemu = result.Emulators.Single(e => e.Key == "cemu");
-                Assert.Equal(@"X:\Games\Roms\romm\roms", cemu.RomRoot);
+                Assert.Equal(@"X:\Games\Roms\romm\roms\WiiU", cemu.RomRoot);
                 Assert.Equal("source.detected", cemu.RomRootSourceKey);
 
                 var context = ExpectedContext(box, @"X:\Games\Roms\romm\roms", width: 1280, height: 720);

@@ -17,6 +17,43 @@ namespace EmulatorSetup.Core.Configurators
         public const string AppCompatLayersKey = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
         public const string Win7RtmFlag = "WIN7RTM";
 
+        // System folders below romm\roms, matching the layout of \\Server-ByakkoKa\roms
+        // (mirrored locally under Roms\romm\roms). Primary folder first.
+        private static readonly Dictionary<string, string[]> RommSubfoldersByKey =
+            new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "visualpinball", new[] { "Pinball" } },
+                { "rpcs3", new[] { "PS3" } },
+                { "psvita", new[] { "PSVita" } },
+                { "retroarch", Array.Empty<string>() },
+                { "yuzu", new[] { "Switch" } },
+                { "teknoparrot", new[] { "TaitoX" } },
+                { "cemu", new[] { "WiiU" } },
+                { "xemu", new[] { "Xbox" } },
+                { "xenia", new[] { "Xbox360" } },
+                { "citra", new[] { "3DS" } },
+                { "dolphin", new[] { "Gamecube", "Wii" } },
+                { "epsxe", new[] { "PS1" } },
+                { "flycast", new[] { "Dreamcast", "Naomi", "Atomiswave" } },
+                { "fusion", new[] { "MegaDrive", "MasterSystem", "GameGear", "Sega32X" } },
+                {
+                    "mame", new[]
+                    {
+                        "ArcadeClassics", "ArcadeHacks", "ArcadeMisc", "Cave", "CPS",
+                        "NeoGeo", "Naomi", "Atomiswave", "Model2", "STV", "System22"
+                    }
+                },
+                { "melonds", new[] { "NDS" } },
+                { "oswan", new[] { "WonderSwan" } },
+                { "pcsx2", new[] { "PS2" } },
+                { "ppsspp", new[] { "PSP" } },
+                { "project64", new[] { "N64" } },
+                { "ssf", new[] { "Saturn" } },
+                { "virtualnes", new[] { "NES" } },
+                { "visualboy", new[] { "GBA", "GB", "GBC" } },
+                { "yabause", new[] { "Saturn" } }
+            };
+
         private static readonly Lazy<List<EmulatorDefinition>> Definitions = new Lazy<List<EmulatorDefinition>>(BuildCatalog);
 
         public static IReadOnlyList<EmulatorDefinition> All => Definitions.Value;
@@ -169,6 +206,10 @@ namespace EmulatorSetup.Core.Configurators
             string[] executableCandidates,
             string[] noteKeys = null)
         {
+            var subfolders = RommSubfoldersByKey.TryGetValue(key, out var mapped) && mapped != null
+                ? mapped
+                : Array.Empty<string>();
+
             return new EmulatorDefinition
             {
                 Key = key,
@@ -177,7 +218,9 @@ namespace EmulatorSetup.Core.Configurators
                 BuildPlans = buildPlans,
                 RegistrationTitles = new List<string>(registrationTitles ?? Array.Empty<string>()),
                 ExecutableCandidates = new List<string>(executableCandidates ?? Array.Empty<string>()),
-                NoteKeys = new List<string>(noteKeys ?? Array.Empty<string>())
+                NoteKeys = new List<string>(noteKeys ?? Array.Empty<string>()),
+                RommSubfolder = subfolders.Length > 0 ? subfolders[0] : string.Empty,
+                RommSubfolders = new List<string>(subfolders)
             };
         }
 

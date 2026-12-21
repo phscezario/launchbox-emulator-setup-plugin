@@ -36,7 +36,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 
 ### ROM root resolution
 
-For each emulator the ROM root is resolved in this order:
+For each emulator the base ROM root is resolved in this order and then the emulator's system subfolder below `romm\roms` is appended (for example `GBA`, `PS3`, `Switch`, `WiiU`; these folders mirror `\\Server-ByakkoKa\roms` and `Roms\romm\roms`):
 
 1. Per-emulator override `Emulators.<key>.RomsPath`.
 2. Global plugin override `RomsPath`.
@@ -44,7 +44,36 @@ For each emulator the ROM root is resolved in this order:
 4. Inferred from `LaunchBox\Data\Games.xml` `ApplicationPath` values containing `\Roms\romm\roms\`.
 5. Default layout `<LaunchBoxInstallRoot>\Roms\romm\roms`.
 
-The source used (`per-emulator override`, `global setting`, `RomM plugin settings`, `detected` or `default`) is shown in the UI and in reports.
+The system subfolder is appended to every source and is never duplicated when an override already includes it. Multi-system emulators use every folder listed below (Dolphin writes `Gamecube` and `Wii`; Flycast writes `Dreamcast`, `Naomi` and `Atomiswave`; MAME searches all arcade folders; VisualBoyAdvance-M writes `GBA`, `GB` and `GBC`; Kega Fusion maps `MegaDrive`, `MasterSystem`, `GameGear` and `Sega32X`). The primary folder is shown as the emulator's ROM root in the UI and reports.
+
+| Key | System folder(s) below `romm\roms` |
+|-----|------------------------------------|
+| `visualpinball` | `Pinball` |
+| `rpcs3` | `PS3` |
+| `psvita` | `PSVita` |
+| `retroarch` | none (shared base root only) |
+| `yuzu` | `Switch` |
+| `teknoparrot` | `TaitoX` |
+| `cemu` | `WiiU` |
+| `xemu` | `Xbox` |
+| `xenia` | `Xbox360` |
+| `citra` | `3DS` |
+| `dolphin` | `Gamecube`, `Wii` |
+| `epsxe` | `PS1` |
+| `flycast` | `Dreamcast`, `Naomi`, `Atomiswave` |
+| `fusion` | `MegaDrive`, `MasterSystem`, `GameGear`, `Sega32X` |
+| `mame` | `ArcadeClassics`, `ArcadeHacks`, `ArcadeMisc`, `Cave`, `CPS`, `NeoGeo`, `Naomi`, `Atomiswave`, `Model2`, `STV`, `System22` |
+| `melonds` | `NDS` |
+| `oswan` | `WonderSwan` |
+| `pcsx2` | `PS2` |
+| `ppsspp` | `PSP` |
+| `project64` | `N64` |
+| `ssf` | `Saturn` |
+| `virtualnes` | `NES` |
+| `visualboy` | `GBA`, `GB`, `GBC` |
+| `yabause` | `Saturn` |
+
+The source used (`per-emulator override`, `global setting`, `RomM plugin settings`, `detected` or `default`) is shown in the UI and in reports. Templates receive the shared base root through `{{RomRoot}}` and append their own system folder (e.g. `{{RomRoot}}\WiiU`), keeping existing templates and external template consumers compatible.
 
 ### Input profiles and Visual Pinball
 
@@ -154,10 +183,10 @@ Global **Dry run** previews every action without writing files, registry values 
 | `InputType` | `gamepad` | `gamepad` or `arcade`; invalid values fall back to `gamepad`. |
 | `PinballWidth` / `PinballHeight` | `0` | Visual Pinball resolution; `0` uses the primary screen. |
 | `RunOnStartup` | `true` | Run the full setup once after LaunchBox starts. |
-| `AdoptRommRomsPath` | `true` | Use the RomM plugin `RomsPath` + `\romm\roms` when no override is set. |
-| `RomsPath` | `""` | Global ROM root override. |
+| `AdoptRommRomsPath` | `true` | Use the RomM plugin `RomsPath` + `\romm\roms\<system>` when no override is set. |
+| `RomsPath` | `""` | Global ROM base override (the emulator's system folder is appended). |
 | `Language` | `auto` | `auto`, `en` or `pt-BR`. |
-| `Emulators` | `{}` | Per-emulator overrides: `RomsPath`, `InputType`. |
+| `Emulators` | `{}` | Per-emulator overrides: `RomsPath` (base root or full system path), `InputType`. |
 
 See [`settings.example.json`](settings.example.json).
 
@@ -170,9 +199,9 @@ Templates live in `Templates\<emulator>\...` and mirror the target files' relati
 | `{{InstallRoot}}` | LaunchBox install root (backslashes) |
 | `{{InstallRootSlash}}` | Install root with forward slashes |
 | `{{InstallRootEscaped}}` | Install root with escaped backslashes (`\\`) |
-| `{{RomRoot}}` | Resolved ROM root (backslashes) |
-| `{{RomRootSlash}}` | Resolved ROM root with forward slashes |
-| `{{RomRootEscaped}}` | Resolved ROM root with escaped backslashes (`\\`) |
+| `{{RomRoot}}` | Shared base ROM root used by templates (backslashes); templates append their system folder (e.g. `\WiiU`) |
+| `{{RomRootSlash}}` | Shared base ROM root with forward slashes |
+| `{{RomRootEscaped}}` | Shared base ROM root with escaped backslashes (`\\`) |
 | `{{Platform:Name}}` | Folder name for a LaunchBox platform name (e.g. `Wii U` → `WiiU`) |
 | `{{PinballWidthHex}}` / `{{PinballHeightHex}}` | Visual Pinball width/height as 8-digit hex |
 | `{{Project64Line1}}` / `{{Project64Line2}}` | Project64 controller lines for the selected input profile |
@@ -254,7 +283,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 
 ### Resolução da raiz de ROM
 
-Para cada emulador, a raiz de ROM é resolvida nesta ordem:
+Para cada emulador, a raiz base de ROM é resolvida nesta ordem e, em seguida, a subpasta de sistema do emulador abaixo de `romm\roms` é acrescentada (por exemplo `GBA`, `PS3`, `Switch`, `WiiU`; essas pastas espelham `\\Server-ByakkoKa\roms` e `Roms\romm\roms`):
 
 1. Substituição por emulador `Emulators.<chave>.RomsPath`.
 2. Substituição global do plugin `RomsPath`.
@@ -262,7 +291,9 @@ Para cada emulador, a raiz de ROM é resolvida nesta ordem:
 4. Inferida de `ApplicationPath` em `LaunchBox\Data\Games.xml` que contenham `\Roms\romm\roms\`.
 5. Layout padrão `<RaizDoLaunchBox>\Roms\romm\roms`.
 
-A origem usada (substituição por emulador, configuração global, configurações do plugin RomM, detectada ou padrão) aparece na interface e nos relatórios.
+A subpasta do sistema é acrescentada em qualquer origem e nunca é duplicada quando uma substituição já a inclui. Emuladores multi-sistema usam todas as pastas listadas na tabela da seção em inglês (Dolphin grava `Gamecube` e `Wii`; Flycast grava `Dreamcast`, `Naomi` e `Atomiswave`; MAME procura todas as pastas de arcade; VisualBoyAdvance-M grava `GBA`, `GB` e `GBC`; Kega Fusion mapeia `MegaDrive`, `MasterSystem`, `GameGear` e `Sega32X`). A pasta primária é exibida como a raiz de ROM do emulador na interface e nos relatórios.
+
+A origem usada (substituição por emulador, configuração global, configurações do plugin RomM, detectada ou padrão) aparece na interface e nos relatórios. Os templates recebem a raiz base compartilhada em `{{RomRoot}}` e acrescentam sua própria pasta de sistema (ex.: `{{RomRoot}}\WiiU`), preservando a compatibilidade com os templates existentes e com consumidores externos de templates.
 
 ### Perfis de entrada e Visual Pinball
 
@@ -329,10 +360,10 @@ O `settings.json` fica em `LaunchBox\Plugins\Gamebox Emulator Setup\`.
 | `InputType` | `gamepad` | `gamepad` ou `arcade`; valores inválidos voltam para `gamepad`. |
 | `PinballWidth` / `PinballHeight` | `0` | Resolução do Visual Pinball; `0` usa a tela principal. |
 | `RunOnStartup` | `true` | Executa o setup completo uma vez após iniciar o LaunchBox. |
-| `AdoptRommRomsPath` | `true` | Usa `RomsPath` do plugin RomM + `\romm\roms` quando não há substituição. |
-| `RomsPath` | `""` | Substituição global da raiz de ROM. |
+| `AdoptRommRomsPath` | `true` | Usa `RomsPath` do plugin RomM + `\romm\roms\<sistema>` quando não há substituição. |
+| `RomsPath` | `""` | Substituição global da raiz base de ROM (a pasta do sistema do emulador é acrescentada). |
 | `Language` | `auto` | `auto`, `en` ou `pt-BR`. |
-| `Emulators` | `{}` | Substituições por emulador: `RomsPath`, `InputType`. |
+| `Emulators` | `{}` | Substituições por emulador: `RomsPath` (raiz base ou caminho completo do sistema), `InputType`. |
 
 Veja [`settings.example.json`](settings.example.json).
 
@@ -345,9 +376,9 @@ Os templates ficam em `Templates\<emulador>\...` e espelham o caminho relativo d
 | `{{InstallRoot}}` | Raiz de instalação do LaunchBox (com `\`) |
 | `{{InstallRootSlash}}` | Raiz de instalação com barras normais |
 | `{{InstallRootEscaped}}` | Raiz de instalação com barras escapadas (`\\`) |
-| `{{RomRoot}}` | Raiz de ROM resolvida (com `\`) |
-| `{{RomRootSlash}}` | Raiz de ROM resolvida com barras normais |
-| `{{RomRootEscaped}}` | Raiz de ROM resolvida com barras escapadas (`\\`) |
+| `{{RomRoot}}` | Raiz base compartilhada de ROM usada pelos templates (com `\`); os templates acrescentam sua pasta de sistema (ex.: `\WiiU`) |
+| `{{RomRootSlash}}` | Raiz base compartilhada de ROM com barras normais |
+| `{{RomRootEscaped}}` | Raiz base compartilhada de ROM com barras escapadas (`\\`) |
 | `{{Platform:Name}}` | Nome de pasta para uma plataforma do LaunchBox (ex.: `Wii U` → `WiiU`) |
 | `{{PinballWidthHex}}` / `{{PinballHeightHex}}` | Largura/altura do Visual Pinball em hexadecimal de 8 dígitos |
 | `{{Project64Line1}}` / `{{Project64Line2}}` | Linhas de controle do Project64 para o perfil de entrada escolhido |

@@ -181,6 +181,12 @@ namespace EmulatorSetup.Core.Engine
                 emulatorResult.RomRoot = resolution.Path;
                 emulatorResult.RomRootSourceKey = resolution.SourceKey;
 
+                // Templates append their own system folder (e.g. {{RomRoot}}\WiiU),
+                // so rendering keeps using the shared base root.
+                var templateRomRoot = string.IsNullOrWhiteSpace(resolution.BasePath)
+                    ? resolution.Path
+                    : resolution.BasePath;
+
                 var inputType = EmulatorSettingsResolver.ResolveInputType(settings, definition.Key);
                 emulatorResult.InputType = inputType;
 
@@ -199,7 +205,7 @@ namespace EmulatorSetup.Core.Engine
                     Settings = settings,
                     Definition = definition,
                     Templates = templates,
-                    RomRoot = resolution.Path,
+                    RomRoot = templateRomRoot,
                     InputType = inputType,
                     PinballWidth = width,
                     PinballHeight = height

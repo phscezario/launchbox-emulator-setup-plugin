@@ -29,7 +29,19 @@ namespace EmulatorSetup.Core.Models
 
     public sealed class RomRootResolution
     {
+        /// <summary>
+        /// Per-emulator ROM root: the base root plus this emulator's system
+        /// subfolder below romm\roms (e.g. ...\romm\roms\GBA).
+        /// </summary>
         public string Path { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Shared base root before the system subfolder (e.g. ...\romm\roms).
+        /// Templates already include their system folder, so rendering uses
+        /// this base root.
+        /// </summary>
+        public string BasePath { get; set; } = string.Empty;
+
         public RomRootSource Source { get; set; }
 
         public string SourceKey
