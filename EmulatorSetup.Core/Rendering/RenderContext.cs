@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -96,6 +97,8 @@ namespace EmulatorSetup.Core.Rendering
                 .Replace(TokenRomRoot, FormatRoot(RomRoot, RootStyle.Native))
                 .Replace("{{PinballWidthHex}}", Hex8(PinballWidth))
                 .Replace("{{PinballHeightHex}}", Hex8(PinballHeight))
+                .Replace("{{PinballWidth}}", PinballWidth.ToString(CultureInfo.InvariantCulture))
+                .Replace("{{PinballHeight}}", PinballHeight.ToString(CultureInfo.InvariantCulture))
                 .Replace("{{Project64Line1}}", Project64ControllerLine1)
                 .Replace("{{Project64Line2}}", Project64ControllerLine2);
 

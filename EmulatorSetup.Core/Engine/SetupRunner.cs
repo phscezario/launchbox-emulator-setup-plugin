@@ -324,7 +324,7 @@ namespace EmulatorSetup.Core.Engine
 
                 var backupPath = targetPath + ".bak";
 
-                if (options.RestoreTemplate)
+                if (options.RestoreTemplate && !plan.PartialTemplate)
                 {
                     if (!dryRun)
                     {

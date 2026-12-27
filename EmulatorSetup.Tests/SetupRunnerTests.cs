@@ -97,7 +97,7 @@ namespace EmulatorSetup.Tests
                 Assert.True(result.RommSettingsFound);
                 Assert.Equal(@"D:\Roms", result.RommRomsPath);
                 Assert.Equal(EmulatorCatalog.All.Count, result.Emulators.Count);
-                Assert.Equal(5, result.CreatedCount);
+                Assert.Equal(7, result.CreatedCount);
                 Assert.Equal(0, result.UpdatedCount);
                 Assert.Equal(0, result.UnchangedCount);
 
@@ -122,11 +122,25 @@ namespace EmulatorSetup.Tests
                 Assert.Contains(vita.Targets, t => t.TargetPath == VitaConfigPath(box) && t.Action == TargetAction.Create);
                 Assert.Contains(vita.Targets, t => t.TargetPath == VitaWrapperPath(box) && t.Action == TargetAction.Create);
 
-                var pinball = Assert.Single(result.Emulators.Single(e => e.Key == "visualpinball").Targets);
-                Assert.True(pinball.IsRegistry);
-                Assert.Equal(TargetAction.Create, pinball.Action);
-                Assert.Equal("detail.registrySeeded", pinball.Detail);
-                Assert.Equal(@"HKCU\SOFTWARE\Visual Pinball\DX9\Player", pinball.TargetPath);
+                var pinballTargets = result.Emulators.Single(e => e.Key == "visualpinball").Targets;
+                Assert.Equal(3, pinballTargets.Count);
+                var pinballIni = pinballTargets.Single(t => t.PlanId == "visualpinball.ini");
+                Assert.False(pinballIni.IsRegistry);
+                Assert.Equal(TargetAction.Create, pinballIni.Action);
+                Assert.Equal("detail.seeded", pinballIni.Detail);
+                Assert.Equal(Path.Combine(box.AppData, @"VPinballX\VPinballX.ini"), pinballIni.TargetPath);
+
+                var pinballVpinmame = pinballTargets.Single(t => t.PlanId == "visualpinball.vpinmame");
+                Assert.True(pinballVpinmame.IsRegistry);
+                Assert.Equal(TargetAction.Create, pinballVpinmame.Action);
+                Assert.Equal("detail.registrySeeded", pinballVpinmame.Detail);
+                Assert.Equal(@"HKCU\Software\Freeware\Visual PinMame\globals", pinballVpinmame.TargetPath);
+
+                var pinballRegistry = pinballTargets.Single(t => t.PlanId == "visualpinball.registry");
+                Assert.True(pinballRegistry.IsRegistry);
+                Assert.Equal(TargetAction.Create, pinballRegistry.Action);
+                Assert.Equal("detail.registrySeeded", pinballRegistry.Detail);
+                Assert.Equal(@"HKCU\SOFTWARE\Visual Pinball\DX9\Player", pinballRegistry.TargetPath);
 
                 var retroarch = result.Emulators.Single(e => e.Key == "retroarch");
                 Assert.False(retroarch.Processed);
@@ -146,6 +160,7 @@ namespace EmulatorSetup.Tests
                 Assert.False(File.Exists(Rpcs3Path(box)));
                 Assert.False(File.Exists(VitaConfigPath(box)));
                 Assert.False(File.Exists(VitaWrapperPath(box)));
+                Assert.False(File.Exists(Path.Combine(box.AppData, @"VPinballX\VPinballX.ini")));
                 Assert.False(Directory.Exists(box.Paths.LogsDir));
                 Assert.False(Directory.Exists(box.Paths.PluginDir));
                 Assert.False(File.Exists(box.Paths.SettingsFile));
@@ -507,18 +522,37 @@ namespace EmulatorSetup.Tests
                 box.Register(("Visual Pinball", @"Emuladores\Pinball\VPinballX64.exe"));
                 var store = new FakeRegistryStore();
                 var runner = new SetupRunner(box.Paths);
-                var key = @"SOFTWARE\Visual Pinball\DX9\Player";
+                var legacyKey = @"SOFTWARE\Visual Pinball\DX9\Player";
+                var vpinmameKey = @"Software\Freeware\Visual PinMame\globals";
+                var vpinmameDir = box.Root + @"\Emuladores\Pinball\VPinMAME";
+                var iniPath = Path.Combine(box.AppData, @"VPinballX\VPinballX.ini");
 
                 var settings = new PluginSettings { PinballWidth = 1280, PinballHeight = 720 };
                 settings.Normalize();
                 var first = runner.Run(settings, new RunOptions { RegistryStore = store });
 
-                Assert.Equal(1, first.CreatedCount);
-                var firstTarget = Assert.Single(first.Emulators.Single(e => e.Key == "visualpinball").Targets);
-                Assert.Equal(TargetAction.Create, firstTarget.Action);
-                Assert.Equal("detail.registrySeeded", firstTarget.Detail);
-                Assert.Equal(1280, store.Peek(key, "Width").DwordValue);
-                Assert.Equal(720, store.Peek(key, "Height").DwordValue);
+                Assert.Equal(3, first.CreatedCount);
+                var firstTargets = first.Emulators.Single(e => e.Key == "visualpinball").Targets;
+                Assert.Equal(3, firstTargets.Count);
+                var firstIni = firstTargets.Single(t => t.PlanId == "visualpinball.ini");
+                Assert.Equal(TargetAction.Create, firstIni.Action);
+                Assert.Equal("detail.seeded", firstIni.Detail);
+                Assert.Equal(iniPath, firstIni.TargetPath);
+                var firstVpinmame = firstTargets.Single(t => t.PlanId == "visualpinball.vpinmame");
+                Assert.Equal(TargetAction.Create, firstVpinmame.Action);
+                var firstRegistry = firstTargets.Single(t => t.PlanId == "visualpinball.registry");
+                Assert.Equal(TargetAction.Create, firstRegistry.Action);
+                Assert.Equal("detail.registrySeeded", firstRegistry.Detail);
+
+                var ini = File.ReadAllText(iniPath, Encoding.UTF8);
+                Assert.Contains("PlayfieldWidth = 1280", ini);
+                Assert.Contains("PlayfieldHeight = 720", ini);
+                Assert.Contains(@"PinMAMEPath = " + vpinmameDir, ini);
+                Assert.Equal(1280, store.Peek(legacyKey, "Width").DwordValue);
+                Assert.Equal(720, store.Peek(legacyKey, "Height").DwordValue);
+                Assert.Equal(
+                    vpinmameDir + @"\roms",
+                    store.Peek(vpinmameKey, "rompath").StringValue);
                 Assert.Empty(store.Backups);
 
                 var cleared = new PluginSettings { PinballWidth = 0, PinballHeight = 0 };
@@ -530,14 +564,32 @@ namespace EmulatorSetup.Tests
                     ScreenHeight = 900
                 });
 
-                Assert.Equal(1, fallback.UpdatedCount);
-                var fallbackTarget = Assert.Single(fallback.Emulators.Single(e => e.Key == "visualpinball").Targets);
-                Assert.Equal(TargetAction.Update, fallbackTarget.Action);
-                Assert.Equal("detail.registryUpdated", fallbackTarget.Detail);
-                Assert.Equal(2, fallbackTarget.Changes.Count);
-                Assert.Equal(1600, store.Peek(key, "Width").DwordValue);
-                Assert.Equal(900, store.Peek(key, "Height").DwordValue);
+                Assert.Equal(0, fallback.CreatedCount);
+                Assert.Equal(2, fallback.UpdatedCount);
+                var fallbackTargets = fallback.Emulators.Single(e => e.Key == "visualpinball").Targets;
+                var fallbackIni = fallbackTargets.Single(t => t.PlanId == "visualpinball.ini");
+                Assert.Equal(TargetAction.Update, fallbackIni.Action);
+                Assert.Equal(2, fallbackIni.Changes.Count);
+                Assert.Equal(iniPath + ".bak", fallbackIni.BackupPath);
+                Assert.True(File.Exists(iniPath + ".bak"));
+                var fallbackVpinmame = fallbackTargets.Single(t => t.PlanId == "visualpinball.vpinmame");
+                Assert.Equal(TargetAction.Unchanged, fallbackVpinmame.Action);
+                Assert.Equal("detail.unchanged", fallbackVpinmame.Detail);
+                var fallbackRegistry = fallbackTargets.Single(t => t.PlanId == "visualpinball.registry");
+                Assert.Equal(TargetAction.Update, fallbackRegistry.Action);
+                Assert.Equal("detail.registryUpdated", fallbackRegistry.Detail);
+                Assert.Equal(2, fallbackRegistry.Changes.Count);
+
+                ini = File.ReadAllText(iniPath, Encoding.UTF8);
+                Assert.Contains("PlayfieldWidth = 1600", ini);
+                Assert.Contains("PlayfieldHeight = 900", ini);
+                Assert.Equal(1600, store.Peek(legacyKey, "Width").DwordValue);
+                Assert.Equal(900, store.Peek(legacyKey, "Height").DwordValue);
                 Assert.Single(store.Backups);
+                Assert.EndsWith(
+                    Path.Combine("visualpinball", "visualpinball.reg"),
+                    store.Backups[0],
+                    StringComparison.OrdinalIgnoreCase);
 
                 var writesAfterFallback = store.Writes.Count;
                 var backupsAfterFallback = store.Backups.Count;
@@ -548,8 +600,10 @@ namespace EmulatorSetup.Tests
                     ScreenHeight = 900
                 });
 
+                Assert.Equal(0, again.CreatedCount);
                 Assert.Equal(0, again.UpdatedCount);
-                Assert.Equal(TargetAction.Unchanged, again.Emulators.Single(e => e.Key == "visualpinball").Targets.Single().Action);
+                var againTargets = again.Emulators.Single(e => e.Key == "visualpinball").Targets;
+                Assert.All(againTargets, t => Assert.Equal(TargetAction.Unchanged, t.Action));
                 Assert.Equal(writesAfterFallback, store.Writes.Count);
                 Assert.Equal(backupsAfterFallback, store.Backups.Count);
 
@@ -561,14 +615,119 @@ namespace EmulatorSetup.Tests
                     RegistryStore = store
                 });
 
-                Assert.Equal(1, preview.UpdatedCount);
-                var previewTarget = Assert.Single(preview.Emulators.Single(e => e.Key == "visualpinball").Targets);
-                Assert.Equal(TargetAction.Update, previewTarget.Action);
-                Assert.Equal(2, previewTarget.Changes.Count);
+                Assert.Equal(0, preview.CreatedCount);
+                Assert.Equal(2, preview.UpdatedCount);
+                var previewTargets = preview.Emulators.Single(e => e.Key == "visualpinball").Targets;
+                var previewIni = previewTargets.Single(t => t.PlanId == "visualpinball.ini");
+                Assert.Equal(TargetAction.Update, previewIni.Action);
+                Assert.Equal(2, previewIni.Changes.Count);
+                Assert.Equal(TargetAction.Unchanged, previewTargets.Single(t => t.PlanId == "visualpinball.vpinmame").Action);
+                var previewRegistry = previewTargets.Single(t => t.PlanId == "visualpinball.registry");
+                Assert.Equal(TargetAction.Update, previewRegistry.Action);
+                Assert.Equal(2, previewRegistry.Changes.Count);
                 Assert.Equal(writesAfterFallback, store.Writes.Count);
                 Assert.Equal(backupsAfterFallback, store.Backups.Count);
-                Assert.Equal(1600, store.Peek(key, "Width").DwordValue);
-                Assert.Equal(900, store.Peek(key, "Height").DwordValue);
+                ini = File.ReadAllText(iniPath, Encoding.UTF8);
+                Assert.Contains("PlayfieldWidth = 1600", ini);
+                Assert.Contains("PlayfieldHeight = 900", ini);
+                Assert.Equal(1600, store.Peek(legacyKey, "Width").DwordValue);
+                Assert.Equal(900, store.Peek(legacyKey, "Height").DwordValue);
+            }
+        }
+
+        [Fact]
+        public void Visual_pinball_uses_portable_ini_when_present_next_to_executable()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                box.Exe(@"Emuladores\Pinball\VPinballX64.exe");
+                box.Register(("Visual Pinball", @"Emuladores\Pinball\VPinballX64.exe"));
+                var portable = box.RootFile(@"Emuladores\Pinball\VPinballX.ini",
+                    "; portable\r\n" +
+                    "[Player]\r\n" +
+                    "PlayfieldWidth = 800\r\n" +
+                    "PlayfieldHeight = 600\r\n" +
+                    "PlayfieldFullScreen = 1\r\n" +
+                    "\r\n" +
+                    "[Plugin.PinMAME]\r\n" +
+                    "PinMAMEPath = D:\\Jogos\\Emuladores\\Pinball\\VPinMAME\r\n");
+                var originalBytes = File.ReadAllBytes(portable);
+                var store = new FakeRegistryStore();
+                var settings = new PluginSettings { PinballWidth = 1366, PinballHeight = 768 };
+                settings.Normalize();
+
+                var result = new SetupRunner(box.Paths).Run(settings, new RunOptions { RegistryStore = store });
+
+                Assert.Equal(0, result.ErrorCount);
+                var iniTarget = result.Emulators.Single(e => e.Key == "visualpinball").Targets
+                    .Single(t => t.PlanId == "visualpinball.ini");
+                Assert.Equal(portable, iniTarget.TargetPath);
+                Assert.Equal(TargetAction.Update, iniTarget.Action);
+                Assert.Equal(3, iniTarget.Changes.Count);
+                Assert.Equal(portable + ".bak", iniTarget.BackupPath);
+                Assert.Equal(originalBytes, File.ReadAllBytes(portable + ".bak"));
+
+                var text = File.ReadAllText(portable, Encoding.UTF8);
+                Assert.Contains("PlayfieldWidth = 1366", text);
+                Assert.Contains("PlayfieldHeight = 768", text);
+                Assert.Contains(
+                    @"PinMAMEPath = " + box.Root + @"\Emuladores\Pinball\VPinMAME",
+                    text);
+                Assert.Contains("PlayfieldFullScreen = 1", text);
+                Assert.Contains("; portable", text);
+                Assert.False(File.Exists(Path.Combine(box.AppData, @"VPinballX\VPinballX.ini")));
+            }
+        }
+
+        [Fact]
+        public void Visual_pinball_restore_template_patches_managed_fields_and_preserves_user_preferences()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                box.Exe(@"Emuladores\Pinball\VPinballX64.exe");
+                box.Register(("Visual Pinball", @"Emuladores\Pinball\VPinballX64.exe"));
+                var ini = box.RootFile(@"Emuladores\Pinball\VPinballX.ini",
+                    "; user config\r\n" +
+                    "[Player]\r\n" +
+                    "PlayfieldWidth = 800\r\n" +
+                    "PlayfieldHeight = 600\r\n" +
+                    "PlayfieldFullScreen = 1\r\n" +
+                    "PlayfieldDisplay = 2\r\n" +
+                    "\r\n" +
+                    "[Audio]\r\n" +
+                    "SoundDevice = MySpeakers\r\n" +
+                    "\r\n" +
+                    "[Plugin.PinMAME]\r\n" +
+                    "PinMAMEPath = D:\\Jogos\\Emuladores\\Pinball\\VPinMAME\r\n");
+                var originalBytes = File.ReadAllBytes(ini);
+                var store = new FakeRegistryStore();
+                var settings = new PluginSettings { PinballWidth = 1920, PinballHeight = 1080 };
+                settings.Normalize();
+
+                var result = new SetupRunner(box.Paths).Run(settings, new RunOptions
+                {
+                    RegistryStore = store,
+                    RestoreTemplate = true
+                });
+
+                Assert.Equal(0, result.ErrorCount);
+                var target = result.Emulators.Single(e => e.Key == "visualpinball").Targets
+                    .Single(t => t.PlanId == "visualpinball.ini");
+                Assert.Equal(TargetAction.Update, target.Action);
+                Assert.Equal("detail.updatedFields", target.Detail);
+                Assert.Equal(ini + ".bak", target.BackupPath);
+                Assert.Equal(originalBytes, File.ReadAllBytes(ini + ".bak"));
+
+                var text = File.ReadAllText(ini, Encoding.UTF8);
+                Assert.Contains("; user config", text);
+                Assert.Contains("PlayfieldFullScreen = 1", text);
+                Assert.Contains("PlayfieldDisplay = 2", text);
+                Assert.Contains("[Audio]", text);
+                Assert.Contains("SoundDevice = MySpeakers", text);
+                Assert.Contains("PlayfieldWidth = 1920", text);
+                Assert.Contains("PlayfieldHeight = 1080", text);
+                Assert.Contains(@"PinMAMEPath = " + box.Root + @"\Emuladores\Pinball\VPinMAME", text);
+                Assert.DoesNotContain("D:\\Jogos\\Emuladores", text);
             }
         }
 

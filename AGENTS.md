@@ -23,7 +23,7 @@ installation/ROM paths in place. It never deletes files or user settings.
 | `EmulatorSetup.UI` | WinForms forms (configure, emulator list, detail, log viewer, tools) |
 | `EmulatorSetup.Plugin` | `ISystemEventsPlugin` entry point, Tools menu items, startup run |
 | `EmulatorSetup.CLI` | `list`, `detect`, `repair` commands |
-| `EmulatorSetup.Tests` | xUnit tests (100 passing) |
+| `EmulatorSetup.Tests` | xUnit tests (113 passing) |
 
 ## Build and test
 
@@ -75,7 +75,7 @@ already provides it, matching the RomM plugin's deployment.
   executable present. Present-but-unregistered is skipped by default.
 - `EmulatorCatalog` has 24 definitions; 23 have templates; RetroArch has no
   managed configuration.
-- Templates live in `Templates\<emulator>\...` (407 files) and are editable.
+- Templates live in `Templates\<emulator>\...` (409 files) and are editable.
   Do not add caches, NAND dumps, `yuzu\keys`, `psvita\sce_pfs-cache`,
   `telemetry_id`, `window_state.ini`, `get-config.bat`, or `wrapper.json`.
   MAME's template searches the actual share arcade folders (`ArcadeClassics`,
@@ -109,6 +109,13 @@ already provides it, matching the RomM plugin's deployment.
     `Backups\Modes`, generates boot scripts under `Modes\Generated`, creates
     standard `.lnk` startup shortcuts (`BIGBOX`, `ArcadeBoot`, `LPTSwitchBoot`),
     copies legacy Windows platform XMLs to `LaunchBox\Data\Platforms\<name>.xml`.
+  - `PinballToolsService` — read-only VPinMAME DLL/Bass/COM/ini status and
+    manual COM repair: ShellExecute `runas` (UAC) on `cmd.exe /d /s /c
+    "cd /d <VPinMAME> && <regsvr32> /s <dll>"` (`System32\regsvr32.exe` for
+    `VPinMAME64.dll`, `SysWOW64\regsvr32.exe` for `VPinMAME.dll`) so
+    `Bass64.dll`/`Bass.dll` resolve, then re-reads the CLSID and reports
+    failure if it still does not point to the current DLL; never
+    copies/downloads DLLs, dry run never calls the runner.
   - `ToolOutcome.Status` uses `ToolActionStatus`; `Message` holds locale keys
     (`tools.message.*`) or raw process errors.
 
@@ -116,7 +123,7 @@ already provides it, matching the RomM plugin's deployment.
 
 - Tools menu: **Gamebox: Settings**, **Gamebox: Emulators** and
   **Gamebox: Tools** (tabbed form: Dependencies, Store portals, Controllers,
-  Machine modes; global dry-run checkbox).
+  Pinball, Machine modes; global dry-run checkbox).
 - Forms call `UiKit.ConfigureForm` (`AutoScaleMode.Dpi`, 96x96 design
   dimensions) so layouts scale at higher DPI; AutoSize GroupBoxes are clamped
   to their content bottom and ListView columns are measured/fitted at runtime
@@ -128,8 +135,18 @@ already provides it, matching the RomM plugin's deployment.
 - `settings.json` keys: `InputType`, `PinballWidth`, `PinballHeight`,
   `RunOnStartup`, `AdoptRommRomsPath`, `RomsPath`, `Language`, `Emulators`.
 
-## Current state (2026-12-21)
+## Current state (2026-12-25)
 
+- Visual Pinball now manages `VPinballX.ini` (`[Player] PlayfieldWidth`/
+  `PlayfieldHeight` decimal tokens + `[Plugin.PinMAME] PinMAMEPath`; portable
+  ini next to the exe when present, else `%APPDATA%\VPinballX\VPinballX.ini`),
+  VPinMAME `HKCU\Software\Freeware\Visual PinMame\globals` path values
+  (non-path globals and per-game keys untouched) and the legacy
+  `HKCU\SOFTWARE\Visual Pinball\DX9\Player` target. `VPinballX.ini` uses
+  `PartialTemplate = true` so "Restore template" patches only managed fields
+  instead of overwriting the user's full VPX config. New Pinball tab in
+  `Gamebox: Tools` shows status and runs elevated `regsvr32` COM repair using
+  existing DLLs only (never copy/download).
 - Branch `release/romm-paths`: per-emulator ROM root now appends the system
   subfolder below `romm\roms` (mapping in `EmulatorCatalog`); MAME template and
   `PlatformLayout` use the real share folder names instead of `Arcade` /
@@ -143,7 +160,7 @@ already provides it, matching the RomM plugin's deployment.
   (en/pt-BR locale keys in parity); all forms now scale with DPI and fit
   columns/content without clipping (verified at 144 DPI / 150% with screenshots).
 - Release build: 0 warnings / 0 errors.
-- Tests: 100/100 passing.
+- Tests: 113/113 passing.
 - Plugin deployed to the live LaunchBox install with default `settings.json`;
   30 legacy support files copied into `Vendor` (Dependencies, Portals,
   Controllers + X360CE Settings) via `Deploy-Plugin.ps1 -MigrateLegacyConfig`.

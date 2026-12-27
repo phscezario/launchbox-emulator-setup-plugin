@@ -99,7 +99,7 @@ namespace EmulatorSetup.Core.Configurators
                         @"Emuladores\Pinball\VPinball995.exe",
                         @"Emuladores\Pinball\VPinball.exe"
                     },
-                    new[] { "note.visualpinball.vpinmame" }),
+                    new[] { "note.visualpinball.vpinmame", "note.visualpinball.plugins" }),
 
                 Def("rpcs3", "RPCS3", "rpcs3", Rpcs3,
                     new[] { "RPCS3" },
@@ -226,14 +226,21 @@ namespace EmulatorSetup.Core.Configurators
 
         // ---------------------------------------------------------------- targets
 
-        private static TargetPlan FileTarget(SetupContext context, string planId, string displayTarget, string targetPath, string templatePath)
+        private static TargetPlan FileTarget(
+            SetupContext context,
+            string planId,
+            string displayTarget,
+            string targetPath,
+            string templatePath,
+            bool partialTemplate = false)
         {
             return new TargetPlan
             {
                 PlanId = planId,
                 DisplayTarget = displayTarget,
                 TargetPath = targetPath,
-                TemplatePath = templatePath
+                TemplatePath = templatePath,
+                PartialTemplate = partialTemplate
             };
         }
 
@@ -527,6 +534,23 @@ namespace EmulatorSetup.Core.Configurators
 
         private static IEnumerable<TargetPlan> VisualPinball(SetupContext c)
         {
+            // VPX 10.8 reads VPinballX.ini from the install folder when a portable
+            // ini exists, otherwise from %APPDATA%\VPinballX (mirrors xemu).
+            var portableIni = c.ResolveTarget(@"Emuladores\Pinball\VPinballX.ini");
+            var isPortable = File.Exists(portableIni);
+            yield return FileTarget(c, "visualpinball.ini",
+                isPortable ? @"Emuladores\Pinball\VPinballX.ini" : @"%APPDATA%\VPinballX\VPinballX.ini",
+                isPortable ? portableIni : c.AppData("VPinballX", "VPinballX.ini"),
+                "visualpinball/VPinballX.ini",
+                partialTemplate: true);
+
+            // VPinMAME globals: only the path values with tokens are managed;
+            // non-path globals and per-game keys are never touched.
+            yield return RegistryTemplateTarget("visualpinball.vpinmame",
+                @"HKCU\Software\Freeware\Visual PinMame\globals",
+                @"Software\Freeware\Visual PinMame\globals", "vpinmame", "visualpinball/vpinmame.reg");
+
+            // Legacy DX9 registry target kept for older VPX versions.
             yield return RegistryTemplateTarget("visualpinball.registry",
                 @"HKCU\SOFTWARE\Visual Pinball\DX9\Player",
                 @"SOFTWARE\Visual Pinball\DX9\Player", "visualpinball", "visualpinball/vp-config.reg");

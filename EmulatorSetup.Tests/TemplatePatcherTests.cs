@@ -233,6 +233,65 @@ namespace EmulatorSetup.Tests
         }
 
         [Fact]
+        public void Visual_pinball_ini_patches_size_and_pinmame_path_and_keeps_user_settings()
+        {
+            var context = Context();
+            var raw = context.Templates.ReadText("visualpinball/VPinballX.ini");
+            var rendered = context.Render(raw);
+            const string existing =
+                "; user comment\r\n" +
+                "[Player]\r\n" +
+                "PlayfieldWidth = \r\n" +
+                "PlayfieldHeight = \r\n" +
+                "PlayfieldFullScreen = 1\r\n" +
+                "\r\n" +
+                "[Plugin.PinMAME]\r\n" +
+                "Enable = \r\n" +
+                "PinMAMEPath = \r\n" +
+                "Cheat = \r\n" +
+                "Sound = \r\n";
+
+            var outcome = TemplatePatcher.Patch(existing, raw, rendered, context);
+
+            Assert.Contains("; user comment\r\n", outcome.Text);
+            Assert.Contains("PlayfieldWidth = 1280\r\n", outcome.Text);
+            Assert.Contains("PlayfieldHeight = 720\r\n", outcome.Text);
+            Assert.Contains("PlayfieldFullScreen = 1\r\n", outcome.Text);
+            Assert.Contains(
+                "PinMAMEPath = C:\\LaunchBoxRoot\\Emuladores\\Pinball\\VPinMAME\r\n",
+                outcome.Text);
+            Assert.Contains("Enable = \r\n", outcome.Text);
+            Assert.Contains("Cheat = \r\n", outcome.Text);
+            Assert.Contains("Sound = \r\n", outcome.Text);
+            Assert.Equal(3, outcome.Changes.Count);
+            Assert.Equal(
+                new[] { "[Player] PlayfieldWidth", "[Player] PlayfieldHeight", "[Plugin.PinMAME] PinMAMEPath" },
+                outcome.Changes.Select(c => c.Location).ToArray());
+        }
+
+        [Fact]
+        public void Visual_pinball_ini_inserts_missing_managed_keys_in_existing_sections()
+        {
+            var context = Context();
+            var raw = context.Templates.ReadText("visualpinball/VPinballX.ini");
+            var rendered = context.Render(raw);
+            const string existing =
+                "[Player]\n" +
+                "PlayfieldFullScreen = 1\n" +
+                "[Plugin.PinMAME]\n" +
+                "Enable = \n";
+
+            var outcome = TemplatePatcher.Patch(existing, raw, rendered, context);
+
+            Assert.Contains("PlayfieldWidth = 1280", outcome.Text);
+            Assert.Contains("PlayfieldHeight = 720", outcome.Text);
+            Assert.Contains(@"PinMAMEPath = C:\LaunchBoxRoot\Emuladores\Pinball\VPinMAME", outcome.Text);
+            Assert.Contains("PlayfieldFullScreen = 1", outcome.Text);
+            Assert.Contains("Enable = ", outcome.Text);
+            Assert.Equal(3, outcome.InsertedFieldCount);
+        }
+
+        [Fact]
         public void Existing_file_matching_the_rendered_template_is_unchanged()
         {
             var context = Context();

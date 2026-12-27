@@ -13,15 +13,16 @@ namespace EmulatorSetup.UI
 {
     /// <summary>
     /// "Gamebox: Tools" — WinForms replacement for the old _Config helper
-    /// scripts: dependencies, store portals, controller tools and machine modes.
-    /// All logic lives in EmulatorSetup.Core.Tools; this form only presents and
-    /// invokes it.
+    /// scripts: dependencies, store portals, controller tools, Visual Pinball /
+    /// VPinMAME repair and machine modes. All logic lives in
+    /// EmulatorSetup.Core.Tools; this form only presents and invokes it.
     /// </summary>
     public sealed class ToolsForm : Form
     {
         private readonly LaunchBoxPaths _paths;
         private readonly VendorToolsService _vendor;
         private readonly ControllerToolsService _controllers;
+        private readonly PinballToolsService _pinball;
         private readonly ModesService _modes;
 
         private ListView _dependenciesList;
@@ -30,6 +31,8 @@ namespace EmulatorSetup.UI
         private Label _xpadderStatus;
         private Label _x360ceStatus;
         private Label _ppjoyStatus;
+        private Label _pinballStatusLabel;
+        private Label _pinballWarningLabel;
         private ComboBox _platformXmlCombo;
         private CheckBox _dryRun;
         private TextBox _resultBox;
@@ -40,6 +43,7 @@ namespace EmulatorSetup.UI
             _paths = paths ?? throw new ArgumentNullException(nameof(paths));
             _vendor = new VendorToolsService(_paths);
             _controllers = new ControllerToolsService(_paths);
+            _pinball = new PinballToolsService(_paths);
             _modes = new ModesService(_paths);
 
             BuildUi();
@@ -76,6 +80,7 @@ namespace EmulatorSetup.UI
             tabs.TabPages.Add(BuildDependenciesTab());
             tabs.TabPages.Add(BuildPortalsTab());
             tabs.TabPages.Add(BuildControllersTab());
+            tabs.TabPages.Add(BuildPinballTab());
             tabs.TabPages.Add(BuildModesTab());
             root.Controls.Add(tabs, 0, 0);
 
@@ -340,6 +345,82 @@ namespace EmulatorSetup.UI
             return page;
         }
 
+        private TabPage BuildPinballTab()
+        {
+            var page = new TabPage(LocaleManager.Get("tools.tab.pinball")) { Padding = new Padding(8), AutoScroll = true };
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 2
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+
+            var group = new GroupBox
+            {
+                Text = LocaleManager.Get("tools.pinball.group"),
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(10, 6, 10, 8),
+                Margin = new Padding(0, 0, 0, 8)
+            };
+            var groupLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 3
+            };
+            groupLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+
+            var hint = new Label
+            {
+                Text = LocaleManager.Get("tools.pinball.hint"),
+                AutoSize = true,
+                ForeColor = SystemColors.GrayText,
+                Margin = new Padding(3, 0, 3, 8)
+            };
+            groupLayout.Controls.Add(hint, 0, 0);
+
+            _pinballStatusLabel = new Label
+            {
+                AutoSize = true,
+                Margin = new Padding(3, 0, 3, 8)
+            };
+            groupLayout.Controls.Add(_pinballStatusLabel, 0, 1);
+
+            var buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                WrapContents = true,
+                Margin = new Padding(0)
+            };
+            buttons.Controls.Add(UiKit.Button(LocaleManager.Get("tools.refresh"), (s, e) => RefreshPinballStatus()));
+            buttons.Controls.Add(UiKit.Button(
+                LocaleManager.Get("tools.pinball.com.register"),
+                OnRegisterVpinMameCom));
+            groupLayout.Controls.Add(buttons, 0, 2);
+
+            group.Controls.Add(groupLayout);
+            layout.Controls.Add(group, 0, 0);
+
+            _pinballWarningLabel = new Label
+            {
+                AutoSize = true,
+                ForeColor = Color.DarkRed,
+                Margin = new Padding(3, 0, 3, 0)
+            };
+            layout.Controls.Add(_pinballWarningLabel, 0, 1);
+
+            page.Controls.Add(layout);
+            return page;
+        }
+
         private TabPage BuildModesTab()
         {
             var page = new TabPage(LocaleManager.Get("tools.tab.modes")) { Padding = new Padding(8), AutoScroll = true };
@@ -461,6 +542,7 @@ namespace EmulatorSetup.UI
             RefreshVendorList(_dependenciesList, _vendor.ListDependencies());
             RefreshVendorList(_portalsList, _vendor.ListPortals());
             RefreshControllerStatus();
+            RefreshPinballStatus();
         }
 
         private static void RefreshVendorList(ListView list, IReadOnlyList<VendorItemStatus> statuses)
@@ -563,6 +645,89 @@ namespace EmulatorSetup.UI
 
                 UiKit.FitListColumns(_driversList, 1);
             }
+        }
+
+        private void RefreshPinballStatus()
+        {
+            if (_pinballStatusLabel == null)
+            {
+                return;
+            }
+
+            var status = _pinball.GetStatus();
+            var lines = new List<string>
+            {
+                LocaleManager.Get("tools.pinball.dll64", status.VPinMame64Dll, PresenceText(status.VPinMame64Present)),
+                LocaleManager.Get("tools.pinball.dll32", status.VPinMame32Dll, PresenceText(status.VPinMame32Present)),
+                LocaleManager.Get(
+                    "tools.pinball.bass",
+                    PresenceText(status.Bass64Present),
+                    PresenceText(status.Bass32Present)),
+                LocaleManager.Get("tools.pinball.com64", ComStateText(status.Com64, status.Com64Path)),
+                LocaleManager.Get("tools.pinball.com32", ComStateText(status.Com32, status.Com32Path)),
+                LocaleManager.Get("tools.pinball.plugins", status.PluginsFolder, PresenceText(status.PluginsFolderPresent)),
+                LocaleManager.Get("tools.pinball.ini", status.IniPath),
+                LocaleManager.Get(
+                    "tools.pinball.pinmamepath",
+                    status.PinMamePathConfigured
+                        ? status.PinMamePathIni
+                        : LocaleManager.Get("tools.pinball.not_configured"))
+            };
+            _pinballStatusLabel.Text = string.Join(Environment.NewLine, lines);
+
+            if (_pinballWarningLabel != null)
+            {
+                var warnings = new List<string>();
+                if (!status.PluginsFolderPresent)
+                {
+                    warnings.Add(LocaleManager.Get("tools.pinball.plugins.warning", status.PluginsFolder));
+                }
+
+                if (!status.PinMamePathConfigured)
+                {
+                    warnings.Add(LocaleManager.Get("tools.pinball.ini.warning", status.IniPath));
+                }
+
+                if (!status.Bass64Present || !status.Bass32Present)
+                {
+                    warnings.Add(LocaleManager.Get("tools.pinball.bass.warning"));
+                }
+
+                if (status.Com64 != PinballRegistrationState.Registered ||
+                    status.Com32 != PinballRegistrationState.Registered)
+                {
+                    warnings.Add(LocaleManager.Get("tools.pinball.com.warning"));
+                }
+
+                _pinballWarningLabel.Text = string.Join(Environment.NewLine, warnings);
+                _pinballWarningLabel.Visible = warnings.Count > 0;
+            }
+        }
+
+        private static string ComStateText(PinballRegistrationState state, string registeredPath)
+        {
+            switch (state)
+            {
+                case PinballRegistrationState.Registered:
+                    return LocaleManager.Get("tools.pinball.com.registered", registeredPath);
+                case PinballRegistrationState.Stale:
+                    return LocaleManager.Get("tools.pinball.com.stale", registeredPath);
+                default:
+                    return LocaleManager.Get("tools.pinball.com.missing");
+            }
+        }
+
+        private async void OnRegisterVpinMameCom(object sender, EventArgs e)
+        {
+            var dryRun = _dryRun.Checked;
+            if (!dryRun && !UiKit.Confirm(this, LocaleManager.Get("tools.confirm.vpinmame_com"), Text))
+            {
+                return;
+            }
+
+            await RunAction(
+                LocaleManager.Get("tools.pinball.com.register"),
+                () => _pinball.RegisterCom(dryRun));
         }
 
         private static string PresenceText(bool present)

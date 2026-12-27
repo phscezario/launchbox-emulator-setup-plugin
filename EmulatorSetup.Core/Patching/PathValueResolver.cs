@@ -163,7 +163,14 @@ namespace EmulatorSetup.Core.Patching
 
         private static RootStyle DetectStyle(string value)
         {
-            if (value.IndexOf("\\\\", StringComparison.Ordinal) >= 0)
+            // A UNC path starts with "\\" but uses single separators; only a
+            // doubled separator beyond that (or a quadrupled UNC prefix) means
+            // the value uses the escaped .reg style.
+            var start = value.StartsWith("\\\\", StringComparison.Ordinal) &&
+                        !value.StartsWith("\\\\\\\\", StringComparison.Ordinal)
+                ? 2
+                : 0;
+            if (value.IndexOf("\\\\", start, StringComparison.Ordinal) >= 0)
             {
                 return RootStyle.Escaped;
             }

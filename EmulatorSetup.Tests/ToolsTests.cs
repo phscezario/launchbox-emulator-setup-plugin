@@ -545,4 +545,278 @@ namespace EmulatorSetup.Tests
             }
         }
     }
+
+    public sealed class PinballToolsTests
+    {
+        private sealed class RecordingProcessRunner : IProcessRunner
+        {
+            public List<ProcessRequest> Requests { get; } = new List<ProcessRequest>();
+            public ProcessResult Result { get; set; } = new ProcessResult { Started = true, ExitCode = 0 };
+            public Action<ProcessRequest> OnRun { get; set; }
+
+            public ProcessResult Run(ProcessRequest request)
+            {
+                Requests.Add(request);
+                OnRun?.Invoke(request);
+                return Result;
+            }
+        }
+
+        private sealed class FakeComRegistry : IVPinMameComRegistry
+        {
+            private readonly Dictionary<string, string> _paths =
+                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            public void Set(string progId, bool is32Bit, string path)
+            {
+                _paths[Key(progId, is32Bit)] = path;
+            }
+
+            public string GetInprocServerPath(string progId, bool is32Bit)
+            {
+                return _paths.TryGetValue(Key(progId, is32Bit), out var path) ? path : string.Empty;
+            }
+
+            private static string Key(string progId, bool is32Bit)
+                => (progId ?? string.Empty) + (is32Bit ? "|x86" : "|x64");
+        }
+
+        private static void WriteText(string path, string content = "x")
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, content, new UTF8Encoding(false));
+        }
+
+        private static string Dll64(TempLaunchBox box)
+            => Path.Combine(box.Paths.EmulatorsDir, "Pinball", "VPinMAME", "VPinMAME64.dll");
+
+        private static string Dll32(TempLaunchBox box)
+            => Path.Combine(box.Paths.EmulatorsDir, "Pinball", "VPinMAME", "VPinMAME.dll");
+
+        private static string Bass64(TempLaunchBox box)
+            => Path.Combine(box.Paths.EmulatorsDir, "Pinball", "VPinMAME", "Bass64.dll");
+
+        private static string Bass32(TempLaunchBox box)
+            => Path.Combine(box.Paths.EmulatorsDir, "Pinball", "VPinMAME", "Bass.dll");
+
+        private static string ExpectedRegisterArguments(string vpinMameDir, string dllPath, bool is32Bit)
+        {
+            var root = Environment.GetEnvironmentVariable("SystemRoot");
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                root = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            }
+
+            var regsvr32 = Path.Combine(root, is32Bit ? "SysWOW64" : "System32", "regsvr32.exe");
+            return "/d /s /c \"cd /d \"" + vpinMameDir + "\" && \"" + regsvr32 + "\" /s \"" + dllPath + "\"\"";
+        }
+
+        private static string AppDataIni(TempLaunchBox box)
+            => Path.Combine(box.AppData, "VPinballX", "VPinballX.ini");
+
+        [Fact]
+        public void Pinball_status_reports_dlls_com_ini_and_plugins_folder()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                WriteText(Dll64(box));
+                WriteText(Dll32(box));
+                WriteText(Bass64(box));
+                WriteText(Bass32(box));
+                var ini = AppDataIni(box);
+                WriteText(ini,
+                    "[Player]\r\n" +
+                    "PlayfieldWidth = 1280\r\n" +
+                    "[Plugin.PinMAME]\r\n" +
+                    "PinMAMEPath = C:\\Pinball\\VPinMAME\r\n");
+                var com = new FakeComRegistry();
+                com.Set(PinballToolsService.ControllerProgId, false, Dll64(box));
+                com.Set(PinballToolsService.ControllerProgId, true, @"D:\Old\VPinMAME.dll");
+                var service = new PinballToolsService(box.Paths, new RecordingProcessRunner(), com);
+
+                var status = service.GetStatus();
+
+                Assert.Equal(Dll64(box), status.VPinMame64Dll);
+                Assert.True(status.VPinMame64Present);
+                Assert.Equal(Dll32(box), status.VPinMame32Dll);
+                Assert.True(status.VPinMame32Present);
+                Assert.Equal(Bass64(box), status.Bass64Dll);
+                Assert.True(status.Bass64Present);
+                Assert.Equal(Bass32(box), status.Bass32Dll);
+                Assert.True(status.Bass32Present);
+                Assert.Equal(PinballRegistrationState.Registered, status.Com64);
+                Assert.Equal(Dll64(box), status.Com64Path);
+                Assert.Equal(PinballRegistrationState.Stale, status.Com32);
+                Assert.Equal(@"D:\Old\VPinMAME.dll", status.Com32Path);
+                Assert.False(status.PluginsFolderPresent);
+                Assert.Equal(ini, status.IniPath);
+                Assert.Equal(@"C:\Pinball\VPinMAME", status.PinMamePathIni);
+                Assert.True(status.PinMamePathConfigured);
+
+                WriteText(Path.Combine(service.PluginsDir, "PinMAME", "VPinMAME.vbs"));
+                var portable = Path.Combine(service.VisualPinballDir, "VPinballX.ini");
+                WriteText(portable, "[Plugin.PinMAME]\r\nPinMAMEPath =\r\n");
+                com.Set(PinballToolsService.ControllerProgId, false, string.Empty);
+                com.Set(PinballToolsService.ControllerProgId, true, string.Empty);
+
+                var second = service.GetStatus();
+
+                Assert.True(second.PluginsFolderPresent);
+                Assert.Equal(portable, second.IniPath);
+                Assert.False(second.PinMamePathConfigured);
+                Assert.Equal(PinballRegistrationState.Missing, second.Com64);
+                Assert.Equal(PinballRegistrationState.Missing, second.Com32);
+            }
+        }
+
+        [Fact]
+        public void Pinball_register_com_runs_elevated_regsvr32_for_64_and_32_bit_dlls()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                WriteText(Dll64(box));
+                WriteText(Dll32(box));
+                WriteText(Bass64(box));
+                WriteText(Bass32(box));
+                var com = new FakeComRegistry();
+                var runner = new RecordingProcessRunner
+                {
+                    OnRun = request =>
+                    {
+                        com.Set(PinballToolsService.ControllerProgId, false, Dll64(box));
+                        com.Set(PinballToolsService.ControllerProgId, true, Dll32(box));
+                    }
+                };
+                var service = new PinballToolsService(box.Paths, runner, com);
+
+                var summary = service.RegisterCom();
+
+                Assert.False(summary.HasProblems);
+                Assert.Equal(2, summary.Outcomes.Count);
+                Assert.All(summary.Outcomes, o => Assert.Equal(ToolActionStatus.Done, o.Status));
+                Assert.All(summary.Outcomes, o => Assert.Equal("tools.message.comRegistered", o.Message));
+                Assert.Equal(2, runner.Requests.Count);
+
+                Assert.EndsWith(
+                    Path.Combine("System32", "cmd.exe"),
+                    runner.Requests[0].FileName,
+                    StringComparison.OrdinalIgnoreCase);
+                Assert.Equal(
+                    ExpectedRegisterArguments(service.VPinMameDir, Dll64(box), is32Bit: false),
+                    runner.Requests[0].Arguments);
+                Assert.Contains("cd /d \"" + service.VPinMameDir + "\"", runner.Requests[0].Arguments);
+                Assert.Contains("\\System32\\regsvr32.exe\" /s \"" + Dll64(box) + "\"", runner.Requests[0].Arguments);
+                Assert.Equal(service.VPinMameDir, runner.Requests[0].WorkingDirectory);
+                Assert.Equal("runas", runner.Requests[0].Verb);
+                Assert.True(runner.Requests[0].UseShellExecute);
+                Assert.True(runner.Requests[0].WaitForExit);
+
+                Assert.EndsWith(
+                    Path.Combine("System32", "cmd.exe"),
+                    runner.Requests[1].FileName,
+                    StringComparison.OrdinalIgnoreCase);
+                Assert.Equal(
+                    ExpectedRegisterArguments(service.VPinMameDir, Dll32(box), is32Bit: true),
+                    runner.Requests[1].Arguments);
+                Assert.Contains("\\SysWOW64\\regsvr32.exe\" /s \"" + Dll32(box) + "\"", runner.Requests[1].Arguments);
+                Assert.Equal("runas", runner.Requests[1].Verb);
+            }
+        }
+
+        [Fact]
+        public void Pinball_register_com_fails_when_registry_still_points_to_old_path()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                WriteText(Dll64(box));
+                WriteText(Dll32(box));
+                WriteText(Bass64(box));
+                WriteText(Bass32(box));
+                var com = new FakeComRegistry();
+                com.Set(PinballToolsService.ControllerProgId, false, @"D:\Old\VPinMAME64.dll");
+                com.Set(PinballToolsService.ControllerProgId, true, @"D:\Old\VPinMAME.dll");
+                var runner = new RecordingProcessRunner();
+                var service = new PinballToolsService(box.Paths, runner, com);
+
+                var summary = service.RegisterCom();
+
+                Assert.True(summary.HasProblems);
+                Assert.Equal(2, summary.Outcomes.Count);
+                Assert.All(summary.Outcomes, o => Assert.Equal(ToolActionStatus.Failed, o.Status));
+                Assert.All(
+                    summary.Outcomes,
+                    o => Assert.Equal("tools.message.comRegisterNotApplied", o.Message));
+                Assert.Equal(2, runner.Requests.Count);
+            }
+        }
+
+        [Fact]
+        public void Pinball_register_com_dry_run_missing_and_already_registered_never_run_processes()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var runner = new RecordingProcessRunner();
+                var com = new FakeComRegistry();
+                var service = new PinballToolsService(box.Paths, runner, com);
+
+                var missing = service.RegisterCom();
+                Assert.Equal(2, missing.Outcomes.Count);
+                Assert.All(missing.Outcomes, o => Assert.Equal(ToolActionStatus.Missing, o.Status));
+                Assert.All(missing.Outcomes, o => Assert.Equal("tools.message.vpinmameDllMissing", o.Message));
+                Assert.True(missing.HasProblems);
+                Assert.Empty(runner.Requests);
+
+                WriteText(Dll64(box));
+                WriteText(Dll32(box));
+                var missingBass = service.RegisterCom();
+                Assert.Equal(2, missingBass.Outcomes.Count);
+                Assert.All(missingBass.Outcomes, o => Assert.Equal(ToolActionStatus.Missing, o.Status));
+                Assert.All(
+                    missingBass.Outcomes,
+                    o => Assert.Equal("tools.message.vpinmameDependencyMissing", o.Message));
+                Assert.Empty(runner.Requests);
+
+                WriteText(Bass64(box));
+                WriteText(Bass32(box));
+                var dryRun = service.RegisterCom(dryRun: true);
+                Assert.Equal(2, dryRun.Outcomes.Count);
+                Assert.All(dryRun.Outcomes, o => Assert.Equal(ToolActionStatus.Planned, o.Status));
+                Assert.All(dryRun.Outcomes, o => Assert.Equal("tools.message.wouldRegisterCom", o.Message));
+                Assert.Empty(runner.Requests);
+
+                com.Set(PinballToolsService.ControllerProgId, false, Dll64(box));
+                com.Set(PinballToolsService.ControllerProgId, true, Dll32(box));
+                var registered = service.RegisterCom();
+                Assert.Equal(2, registered.Outcomes.Count);
+                Assert.All(registered.Outcomes, o => Assert.Equal(ToolActionStatus.Unchanged, o.Status));
+                Assert.All(registered.Outcomes, o => Assert.Equal("tools.message.comAlreadyRegistered", o.Message));
+                Assert.Empty(runner.Requests);
+            }
+        }
+
+        [Fact]
+        public void Pinball_register_com_propagates_process_failure()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                WriteText(Dll64(box));
+                WriteText(Dll32(box));
+                WriteText(Bass64(box));
+                WriteText(Bass32(box));
+                var runner = new RecordingProcessRunner
+                {
+                    Result = new ProcessResult { Started = false, ErrorMessage = "UAC denied" }
+                };
+                var service = new PinballToolsService(box.Paths, runner, new FakeComRegistry());
+
+                var summary = service.RegisterCom();
+
+                Assert.True(summary.HasProblems);
+                Assert.Equal(2, summary.Outcomes.Count);
+                Assert.All(summary.Outcomes, o => Assert.Equal(ToolActionStatus.Failed, o.Status));
+                Assert.All(summary.Outcomes, o => Assert.Equal("UAC denied", o.Message));
+                Assert.Equal(2, runner.Requests.Count);
+            }
+        }
+    }
 }

@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Freeware\Visual PinMame\globals]
+"rompath"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\roms"
+"samplepath"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\samples"
+"cfg_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\cfg"
+"nvram_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\nvram"
+"memcard_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\memcard"
+"input_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\inp"
+"hiscore_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\hi"
+"state_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\sta"
+"artwork_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\artwork"
+"snapshot_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\snap"
+"diff_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\diff"
+"wave_directory"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\wave"
+"cheat_file"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\cheat.dat"
+"history_file"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\history.dat"
+"mameinfo_file"="{{InstallRootEscaped}}\\Emuladores\\Pinball\\VPinMAME\\mameinfo.dat"
+"window"=dword:00000000
+"screen"=""
+"mouse"=dword:00000000
+"joystick"=dword:00000000
+"steadykey"=dword:00000000
+"cpu_affinity_mask"=dword:00000000
+"low_latency_throttle"=dword:00000001

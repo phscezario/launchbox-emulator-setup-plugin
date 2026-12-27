@@ -124,6 +124,13 @@ namespace EmulatorSetup.Core.Models
         /// <summary>When true an existing file is never patched (only seeded when absent).</summary>
         public bool SeedOnly { get; set; }
 
+        /// <summary>
+        /// When true the template only carries managed fields. "Restore template"
+        /// patches those fields instead of overwriting the whole existing file,
+        /// so unrelated user preferences are preserved.
+        /// </summary>
+        public bool PartialTemplate { get; set; }
+
         public ExistingFilePatcher Patcher { get; set; }
 
         public RegistryPlan Registry { get; set; }
