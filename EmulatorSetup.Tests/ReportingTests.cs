@@ -256,7 +256,7 @@ namespace EmulatorSetup.Tests
                 .Select(f => f.Substring(TemplatesRoot.Length).TrimStart('\\', '/').Replace('\\', '/'))
                 .ToList();
 
-            Assert.Equal(407, files.Count);
+            Assert.Equal(409, files.Count);
             var topFolders = files
                 .Select(f => f.Split('/')[0])
                 .Distinct(StringComparer.OrdinalIgnoreCase)

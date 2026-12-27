@@ -11,6 +11,9 @@ namespace EmulatorSetup.Core.Tools
         public string WorkingDirectory { get; set; } = string.Empty;
         public bool UseShellExecute { get; set; } = true;
         public bool WaitForExit { get; set; } = true;
+
+        /// <summary>Optional ShellExecute verb (e.g. "runas" for UAC elevation).</summary>
+        public string Verb { get; set; } = string.Empty;
     }
 
     public sealed class ProcessResult
@@ -53,6 +56,11 @@ namespace EmulatorSetup.Core.Tools
                 if (!string.IsNullOrWhiteSpace(request.WorkingDirectory))
                 {
                     startInfo.WorkingDirectory = request.WorkingDirectory;
+                }
+
+                if (!string.IsNullOrWhiteSpace(request.Verb))
+                {
+                    startInfo.Verb = request.Verb;
                 }
 
                 if (!startInfo.UseShellExecute)

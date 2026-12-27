@@ -23,7 +23,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 - **Three Tools menu entries** inside LaunchBox and Big Box:
   - **Gamebox: Settings** — general settings, environment summary, "Dry run" preview, "Run setup" for all active emulators, and "View log".
   - **Gamebox: Emulators** — lists every known emulator with status, effective ROM root, source and input profile. Clicking an emulator opens its detail window with the resolved paths, per-emulator override, a live preview, **Apply this one**, **Restore template** and **View log**.
-  - **Gamebox: Tools** — tabbed WinForms replacement for the old `_Config` helper scripts: **Dependencies** (15 installers in legacy order), **Store portals** (9 installers; `.msi` runs via `msiexec /i`), **Controllers** (XPadder `WIN7RTM` compatibility/launch/startup shortcut, X360CE presets to `%PROGRAMDATA%\X360CE`/launch/startup shortcut, ViGEmBus + HidHide drivers, PPJoy) and **Machine modes** (reset emulators, GAMEBOX, ARCADE, LPT Switch, legacy Windows platform XML copy). Dry run previews every action without touching files, registry or shortcuts.
+  - **Gamebox: Tools** — tabbed WinForms replacement for the old `_Config` helper scripts: **Dependencies** (15 installers in legacy order), **Store portals** (9 installers; `.msi` runs via `msiexec /i`), **Controllers** (XPadder `WIN7RTM` compatibility/launch/startup shortcut, X360CE presets to `%PROGRAMDATA%\X360CE`/launch/startup shortcut, ViGEmBus + HidHide drivers, PPJoy), **Pinball** (VPX/VPinMAME status and elevated `regsvr32` COM repair using the existing DLLs) and **Machine modes** (reset emulators, GAMEBOX, ARCADE, LPT Switch, legacy Windows platform XML copy). Dry run previews every action without touching files, registry or shortcuts.
 - **Detects what is actually installed**: an emulator is *Active* only when it is registered in LaunchBox (`LaunchBox\Data\Emulators.xml`) **and** its executable exists on disk under `Emuladores\...` (or `Apps\...`). Present-but-unregistered emulators are reported as *Present, not registered* and skipped by default; only an explicit "Apply this one" can configure them.
 - **Automatic rerun on startup**: when `RunOnStartup` is enabled, the full setup runs in the background once LaunchBox finishes starting. Recovery instances (`-recovery`) never run it.
 - **Stale path repair**: existing config files and HKCU registry values are read, and only the managed fields that point at an old location (including legacy `S:\Jogos\ROMS\...` paths) are rebased onto the current roots. Comments, formatting, encoding, BOM, user settings, controls, hotkeys, controller profiles and unrelated keys are left untouched.
@@ -36,7 +36,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 
 ### ROM root resolution
 
-For each emulator the ROM root is resolved in this order:
+For each emulator the base ROM root is resolved in this order and then the emulator's system subfolder below `romm\roms` is appended (for example `GBA`, `PS3`, `Switch`, `WiiU`; these folders mirror `\\Server-ByakkoKa\roms` and `Roms\romm\roms`):
 
 1. Per-emulator override `Emulators.<key>.RomsPath`.
 2. Global plugin override `RomsPath`.
@@ -44,19 +44,48 @@ For each emulator the ROM root is resolved in this order:
 4. Inferred from `LaunchBox\Data\Games.xml` `ApplicationPath` values containing `\Roms\romm\roms\`.
 5. Default layout `<LaunchBoxInstallRoot>\Roms\romm\roms`.
 
-The source used (`per-emulator override`, `global setting`, `RomM plugin settings`, `detected` or `default`) is shown in the UI and in reports.
+The system subfolder is appended to every source and is never duplicated when an override already includes it. Multi-system emulators use every folder listed below (Dolphin writes `Gamecube` and `Wii`; Flycast writes `Dreamcast`, `Naomi` and `Atomiswave`; MAME searches all arcade folders; VisualBoyAdvance-M writes `GBA`, `GB` and `GBC`; Kega Fusion maps `MegaDrive`, `MasterSystem`, `GameGear` and `Sega32X`). The primary folder is shown as the emulator's ROM root in the UI and reports.
+
+| Key | System folder(s) below `romm\roms` |
+|-----|------------------------------------|
+| `visualpinball` | `Pinball` |
+| `rpcs3` | `PS3` |
+| `psvita` | `PSVita` |
+| `retroarch` | none (shared base root only) |
+| `yuzu` | `Switch` |
+| `teknoparrot` | `TaitoX` |
+| `cemu` | `WiiU` |
+| `xemu` | `Xbox` |
+| `xenia` | `Xbox360` |
+| `citra` | `3DS` |
+| `dolphin` | `Gamecube`, `Wii` |
+| `epsxe` | `PS1` |
+| `flycast` | `Dreamcast`, `Naomi`, `Atomiswave` |
+| `fusion` | `MegaDrive`, `MasterSystem`, `GameGear`, `Sega32X` |
+| `mame` | `ArcadeClassics`, `ArcadeHacks`, `ArcadeMisc`, `Cave`, `CPS`, `NeoGeo`, `Naomi`, `Atomiswave`, `Model2`, `STV`, `System22` |
+| `melonds` | `NDS` |
+| `oswan` | `WonderSwan` |
+| `pcsx2` | `PS2` |
+| `ppsspp` | `PSP` |
+| `project64` | `N64` |
+| `ssf` | `Saturn` |
+| `virtualnes` | `NES` |
+| `visualboy` | `GBA`, `GB`, `GBC` |
+| `yabause` | `Saturn` |
+
+The source used (`per-emulator override`, `global setting`, `RomM plugin settings`, `detected` or `default`) is shown in the UI and in reports. Templates receive the shared base root through `{{RomRoot}}` and append their own system folder (e.g. `{{RomRoot}}\WiiU`), keeping existing templates and external template consumers compatible.
 
 ### Input profiles and Visual Pinball
 
 - `InputType` is `gamepad` (default) or `arcade`; a per-emulator `Emulators.<key>.InputType` overrides it when set. Project64 uses it to switch between the N-Rage gamepad plugin and the arcade input plugin.
-- Visual Pinball `Width`/`Height` come from `PinballWidth`/`PinballHeight`; `0` means "use the primary screen". The values are written to `HKCU\SOFTWARE\Visual Pinball\DX9\Player`.
-- VPinMAME is not managed by this plugin; if its ROM path is stale, run VPinMAME's `Setup.exe` manually.
+- Visual Pinball playfield size (`[Player] PlayfieldWidth`/`PlayfieldHeight`) and `[Plugin.PinMAME] PinMAMEPath` come from `PinballWidth`/`PinballHeight`; `0` means "use the primary screen". They are written to the portable `Emuladores\Pinball\VPinballX.ini` when present next to the executable, otherwise to `%APPDATA%\VPinballX\VPinballX.ini`. The legacy `HKCU\SOFTWARE\Visual Pinball\DX9\Player` `Width`/`Height` values are also seeded/updated for older VPX versions.
+- VPinMAME's global paths under `HKCU\Software\Freeware\Visual PinMame\globals` (ROMs, samples, cfg, nvram, memcard, inp, hi, sta, artwork, snap, diff, wave, cheat, history, mameinfo) are rebased to `Emuladores\Pinball\VPinMAME`; non-path globals and per-game keys are left untouched. VPinMAME/VPX plugin DLLs are never copied or downloaded. If VPX reports that `Controller` is missing, use **Gamebox: Tools → Pinball** to register the existing 64-bit and 32-bit DLLs with elevated `regsvr32`.
 
 ### Supported emulators
 
 | Key | Emulator | Config targets |
 |-----|----------|----------------|
-| `visualpinball` | Visual Pinball | HKCU `SOFTWARE\Visual Pinball\DX9\Player` (Width, Height) |
+| `visualpinball` | Visual Pinball | Portable `Emuladores\Pinball\VPinballX.ini` when present, else `%APPDATA%\VPinballX\VPinballX.ini` (playfield size + `PinMAMEPath`); HKCU `Software\Freeware\Visual PinMame\globals` paths; legacy HKCU `SOFTWARE\Visual Pinball\DX9\Player` (Width, Height) |
 | `rpcs3` | RPCS3 (PS3) | `Emuladores\PS3\config\vfs.yml` |
 | `psvita` | Vita3K (PSVita) | `Emuladores\PSVita\portable\config.yml`; seed-only `Apps\EmulatorExtensions\psvita\wrapper.json` |
 | `retroarch` | RetroArch | none (skipped: no managed configuration) |
@@ -123,6 +152,7 @@ The old `_Config` helper scripts are rebuilt inside the plugin. Nothing is downl
 | **Dependencies** | Lists the 15 runtime/redistributable installers from `Vendor\Dependencies` in legacy order; runs checked items (missing files are reported, never downloaded). |
 | **Store portals** | Lists the 9 store installers from `Vendor\Portals`; `.msi` packages run via `msiexec.exe /i "<file>"`. |
 | **Controllers** | XPadder: adds `WIN7RTM` to the HKCU AppCompat layer (merged, registry backed up under `Backups\Controllers`), launches XPadder, creates `%APPDATA%\...\Startup\XPADDER.lnk`. X360CE: copies presets from `Vendor\Controllers\X360CE\Settings` to `%PROGRAMDATA%\X360CE\Settings` (backup before replacing), launches X360CE, creates `X360CE.lnk`. Also installs ViGEmBus + HidHide from `Vendor\Controllers` and PPJoy from `Apps\PPJoy\PPJoySetup-0.8.4.6.exe`. |
+| **Pinball** | Shows the existing `VPinMAME64.dll` / `VPinMAME.dll`, the `Bass64.dll` / `Bass.dll` dependency, 64/32-bit COM registration state, `plugins` folder, `VPinballX.ini` and `[Plugin.PinMAME] PinMAMEPath`. **Register VPinMAME COM** runs `System32\regsvr32.exe /s` on the 64-bit DLL and `SysWOW64\regsvr32.exe /s` on the 32-bit DLL with UAC elevation (`runas`), using `cmd /c "cd /d <VPinMAME> && regsvr32 ..."` so the dependency DLLs resolve, and then re-reads the registry to confirm the CLSID points to the current DLL. Missing DLLs/dependencies are reported, never copied or downloaded; dry run never starts `regsvr32`. |
 | **Machine modes** | Copies `Modes\Emulators.xml[.arcade|.lptswitch]` to `LaunchBox\Data\Emulators.xml` (backup under `Backups\Modes`), generates `Modes\Generated\ArcadeBoot.bat` / `LPTSwitchBoot.bat` by replacing `%1` with the install root, creates `BIGBOX.lnk`, `ArcadeBoot.lnk`, `LPTSwitchBoot.lnk` startup shortcuts (standard `.lnk`, legacy extensionless links untouched), and can copy the legacy Windows/Windows MUGEN/Windows Rhythm Games platform XML files to `LaunchBox\Data\Platforms\<name>.xml` with backup. |
 
 Global **Dry run** previews every action without writing files, registry values or shortcuts. Emulators whose executable is missing are reported as *Missing* and skipped.
@@ -154,10 +184,10 @@ Global **Dry run** previews every action without writing files, registry values 
 | `InputType` | `gamepad` | `gamepad` or `arcade`; invalid values fall back to `gamepad`. |
 | `PinballWidth` / `PinballHeight` | `0` | Visual Pinball resolution; `0` uses the primary screen. |
 | `RunOnStartup` | `true` | Run the full setup once after LaunchBox starts. |
-| `AdoptRommRomsPath` | `true` | Use the RomM plugin `RomsPath` + `\romm\roms` when no override is set. |
-| `RomsPath` | `""` | Global ROM root override. |
+| `AdoptRommRomsPath` | `true` | Use the RomM plugin `RomsPath` + `\romm\roms\<system>` when no override is set. |
+| `RomsPath` | `""` | Global ROM base override (the emulator's system folder is appended). |
 | `Language` | `auto` | `auto`, `en` or `pt-BR`. |
-| `Emulators` | `{}` | Per-emulator overrides: `RomsPath`, `InputType`. |
+| `Emulators` | `{}` | Per-emulator overrides: `RomsPath` (base root or full system path), `InputType`. |
 
 See [`settings.example.json`](settings.example.json).
 
@@ -170,11 +200,12 @@ Templates live in `Templates\<emulator>\...` and mirror the target files' relati
 | `{{InstallRoot}}` | LaunchBox install root (backslashes) |
 | `{{InstallRootSlash}}` | Install root with forward slashes |
 | `{{InstallRootEscaped}}` | Install root with escaped backslashes (`\\`) |
-| `{{RomRoot}}` | Resolved ROM root (backslashes) |
-| `{{RomRootSlash}}` | Resolved ROM root with forward slashes |
-| `{{RomRootEscaped}}` | Resolved ROM root with escaped backslashes (`\\`) |
+| `{{RomRoot}}` | Shared base ROM root used by templates (backslashes); templates append their system folder (e.g. `\WiiU`) |
+| `{{RomRootSlash}}` | Shared base ROM root with forward slashes |
+| `{{RomRootEscaped}}` | Shared base ROM root with escaped backslashes (`\\`) |
 | `{{Platform:Name}}` | Folder name for a LaunchBox platform name (e.g. `Wii U` → `WiiU`) |
 | `{{PinballWidthHex}}` / `{{PinballHeightHex}}` | Visual Pinball width/height as 8-digit hex |
+| `{{PinballWidth}}` / `{{PinballHeight}}` | Visual Pinball width/height in decimal |
 | `{{Project64Line1}}` / `{{Project64Line2}}` | Project64 controller lines for the selected input profile |
 
 Caches, NAND dumps, `yuzu\keys`, `psvita\sce_pfs-cache`, `telemetry_id`, `window_state.ini`, `get-config.bat` and `wrapper.json` are intentionally not shipped under `Templates`.
@@ -241,7 +272,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 - **Três itens no menu Tools** do LaunchBox e do Big Box:
   - **Gamebox: Configurações** — configurações gerais, resumo do ambiente, **Simulação** (dry run) sem gravar nada, **Executar setup** para todos os emuladores ativos e **Ver log**.
   - **Gamebox: Emuladores** — lista todos os emuladores conhecidos com status, raiz de ROM efetiva, origem e perfil de controle. Ao clicar em um emulador abre os detalhes com os caminhos resolvidos, substituição por emulador, pré-visualização ao vivo, **Aplicar somente este**, **Restaurar template** e **Ver log**.
-  - **Gamebox: Ferramentas** — substituto em WinForms (em abas) dos scripts auxiliares do antigo `_Config`: **Dependências** (15 instaladores na ordem legada), **Portais de lojas** (9 instaladores; `.msi` roda via `msiexec /i`), **Controles** (XPadder: compatibilidade `WIN7RTM`, iniciar, atalho de inicialização; X360CE: presets para `%PROGRAMDATA%\X360CE`, iniciar, atalho; drivers ViGEmBus + HidHide; PPJoy) e **Modos da máquina** (resetar emuladores, GAMEBOX, ARCADE, LPT Switch e cópia dos XMLs legados de plataformas Windows). A **Simulação** mostra tudo sem tocar em arquivos, registro ou atalhos.
+  - **Gamebox: Ferramentas** — substituto em WinForms (em abas) dos scripts auxiliares do antigo `_Config`: **Dependências** (15 instaladores na ordem legada), **Portais de lojas** (9 instaladores; `.msi` roda via `msiexec /i`), **Controles** (XPadder: compatibilidade `WIN7RTM`, iniciar, atalho de inicialização; X360CE: presets para `%PROGRAMDATA%\X360CE`, iniciar, atalho; drivers ViGEmBus + HidHide; PPJoy), **Pinball** (status do VPX/VPinMAME e reparo do COM com `regsvr32` elevado usando as DLLs existentes) e **Modos da máquina** (resetar emuladores, GAMEBOX, ARCADE, LPT Switch e cópia dos XMLs legados de plataformas Windows). A **Simulação** mostra tudo sem tocar em arquivos, registro ou atalhos.
 - **Detecta o que está realmente instalado**: um emulador é *Ativo* somente quando está cadastrado no LaunchBox (`LaunchBox\Data\Emulators.xml`) **e** o executável existe em `Emuladores\...` (ou `Apps\...`). Emuladores presentes mas não cadastrados aparecem como *Presente, não cadastrado* e são ignorados por padrão; apenas "Aplicar somente este" permite configurá-los.
 - **Execução automática na inicialização**: com `RunOnStartup` ativo, o setup completo roda em segundo plano quando o LaunchBox termina de iniciar. Instâncias de recuperação (`-recovery`) nunca executam.
 - **Correção de caminhos antigos**: arquivos de configuração e valores HKCU existentes são lidos, e somente os campos gerenciados que apontam para um local antigo (incluindo caminhos legados `S:\Jogos\ROMS\...`) são reposicionados para as raízes atuais. Comentários, formatação, codificação, BOM, configurações do usuário, controles, atalhos, perfis de controle e chaves não relacionadas permanecem intactos.
@@ -254,7 +285,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 
 ### Resolução da raiz de ROM
 
-Para cada emulador, a raiz de ROM é resolvida nesta ordem:
+Para cada emulador, a raiz base de ROM é resolvida nesta ordem e, em seguida, a subpasta de sistema do emulador abaixo de `romm\roms` é acrescentada (por exemplo `GBA`, `PS3`, `Switch`, `WiiU`; essas pastas espelham `\\Server-ByakkoKa\roms` e `Roms\romm\roms`):
 
 1. Substituição por emulador `Emulators.<chave>.RomsPath`.
 2. Substituição global do plugin `RomsPath`.
@@ -262,13 +293,15 @@ Para cada emulador, a raiz de ROM é resolvida nesta ordem:
 4. Inferida de `ApplicationPath` em `LaunchBox\Data\Games.xml` que contenham `\Roms\romm\roms\`.
 5. Layout padrão `<RaizDoLaunchBox>\Roms\romm\roms`.
 
-A origem usada (substituição por emulador, configuração global, configurações do plugin RomM, detectada ou padrão) aparece na interface e nos relatórios.
+A subpasta do sistema é acrescentada em qualquer origem e nunca é duplicada quando uma substituição já a inclui. Emuladores multi-sistema usam todas as pastas listadas na tabela da seção em inglês (Dolphin grava `Gamecube` e `Wii`; Flycast grava `Dreamcast`, `Naomi` e `Atomiswave`; MAME procura todas as pastas de arcade; VisualBoyAdvance-M grava `GBA`, `GB` e `GBC`; Kega Fusion mapeia `MegaDrive`, `MasterSystem`, `GameGear` e `Sega32X`). A pasta primária é exibida como a raiz de ROM do emulador na interface e nos relatórios.
+
+A origem usada (substituição por emulador, configuração global, configurações do plugin RomM, detectada ou padrão) aparece na interface e nos relatórios. Os templates recebem a raiz base compartilhada em `{{RomRoot}}` e acrescentam sua própria pasta de sistema (ex.: `{{RomRoot}}\WiiU`), preservando a compatibilidade com os templates existentes e com consumidores externos de templates.
 
 ### Perfis de entrada e Visual Pinball
 
 - `InputType` é `gamepad` (padrão) ou `arcade`; `Emulators.<chave>.InputType` sobrescreve quando definido. O Project64 usa isso para alternar entre o plugin de controle N-Rage e o plugin de entrada arcade.
-- Largura/altura do Visual Pinball vêm de `PinballWidth`/`PinballHeight`; `0` significa "usar a tela principal". Os valores são gravados em `HKCU\SOFTWARE\Visual Pinball\DX9\Player`.
-- O VPinMAME não é gerenciado por este plugin; se o caminho de ROMs dele estiver antigo, execute o `Setup.exe` do VPinMAME manualmente.
+- Tamanho da mesa (`[Player] PlayfieldWidth`/`PlayfieldHeight`) e `[Plugin.PinMAME] PinMAMEPath` vêm de `PinballWidth`/`PinballHeight`; `0` significa "usar a tela principal". Eles são gravados no `Emuladores\Pinball\VPinballX.ini` portátil quando existir ao lado do executável; caso contrário, em `%APPDATA%\VPinballX\VPinballX.ini`. Os valores legados `Width`/`Height` em `HKCU\SOFTWARE\Visual Pinball\DX9\Player` também são criados/atualizados para versões antigas do VPX.
+- Os caminhos globais do VPinMAME em `HKCU\Software\Freeware\Visual PinMame\globals` (roms, samples, cfg, nvram, memcard, inp, hi, sta, artwork, snap, diff, wave, cheat, history, mameinfo) são reposicionados para `Emuladores\Pinball\VPinMAME`; valores globais que não são caminhos e chaves por jogo não são tocados. DLLs de plugin do VPinMAME/VPX nunca são copiadas ou baixadas. Se o VPX acusar que `Controller` está ausente, use **Gamebox: Ferramentas → Pinball** para registrar as DLLs existentes de 64 e 32 bits com `regsvr32` elevado.
 
 ### Emuladores suportados
 
@@ -316,6 +349,7 @@ Os antigos scripts auxiliares de `_Config` foram refeitos dentro do plugin. Nada
 | **Dependências** | Lista os 15 instaladores de runtime/redistribuíveis de `Vendor\Dependencies` na ordem legada; executa os marcados (arquivos ausentes são reportados, nunca baixados). |
 | **Portais de lojas** | Lista os 9 instaladores de lojas de `Vendor\Portals`; pacotes `.msi` rodam via `msiexec.exe /i "<arquivo>"`. |
 | **Controles** | XPadder: adiciona `WIN7RTM` na camada AppCompat HKCU (mesclando, com backup do registro em `Backups\Controllers`), inicia o XPadder e cria `%APPDATA%\...\Startup\XPADDER.lnk`. X360CE: copia os presets de `Vendor\Controllers\X360CE\Settings` para `%PROGRAMDATA%\X360CE\Settings` (com backup antes de substituir), inicia o X360CE e cria `X360CE.lnk`. Instala também ViGEmBus + HidHide de `Vendor\Controllers` e PPJoy de `Apps\PPJoy\PPJoySetup-0.8.4.6.exe`. |
+| **Pinball** | Mostra os arquivos existentes `VPinMAME64.dll` / `VPinMAME.dll`, a dependência `Bass64.dll` / `Bass.dll`, o estado do COM de 64/32 bits, a pasta `plugins`, o `VPinballX.ini` e `[Plugin.PinMAME] PinMAMEPath`. **Registrar COM do VPinMAME** executa `System32\regsvr32.exe /s` na DLL de 64 bits e `SysWOW64\regsvr32.exe /s` na DLL de 32 bits com elevação UAC (`runas`), usando `cmd /c "cd /d <VPinMAME> && regsvr32 ..."` para que as DLLs de dependência sejam resolvidas, e relê o registro para confirmar que o CLSID aponta para a DLL atual. DLLs/dependências ausentes são reportadas, nunca copiadas ou baixadas; a simulação nunca inicia o `regsvr32`. |
 | **Modos da máquina** | Copia `Modes\Emulators.xml[.arcade|.lptswitch]` para `LaunchBox\Data\Emulators.xml` (backup em `Backups\Modes`), gera `Modes\Generated\ArcadeBoot.bat` / `LPTSwitchBoot.bat` trocando `%1` pela raiz de instalação, cria os atalhos de inicialização `BIGBOX.lnk`, `ArcadeBoot.lnk` e `LPTSwitchBoot.lnk` (`.lnk` padrão; atalhos legados sem extensão não são tocados) e copia os XMLs legados Windows/Windows MUGEN/Windows Rhythm Games para `LaunchBox\Data\Platforms\<nome>.xml` com backup. |
 
 A **Simulação** global mostra todas as ações sem gravar arquivos, registro ou atalhos. Emuladores sem executável são reportados como *Ausente* e ignorados.
@@ -329,10 +363,10 @@ O `settings.json` fica em `LaunchBox\Plugins\Gamebox Emulator Setup\`.
 | `InputType` | `gamepad` | `gamepad` ou `arcade`; valores inválidos voltam para `gamepad`. |
 | `PinballWidth` / `PinballHeight` | `0` | Resolução do Visual Pinball; `0` usa a tela principal. |
 | `RunOnStartup` | `true` | Executa o setup completo uma vez após iniciar o LaunchBox. |
-| `AdoptRommRomsPath` | `true` | Usa `RomsPath` do plugin RomM + `\romm\roms` quando não há substituição. |
-| `RomsPath` | `""` | Substituição global da raiz de ROM. |
+| `AdoptRommRomsPath` | `true` | Usa `RomsPath` do plugin RomM + `\romm\roms\<sistema>` quando não há substituição. |
+| `RomsPath` | `""` | Substituição global da raiz base de ROM (a pasta do sistema do emulador é acrescentada). |
 | `Language` | `auto` | `auto`, `en` ou `pt-BR`. |
-| `Emulators` | `{}` | Substituições por emulador: `RomsPath`, `InputType`. |
+| `Emulators` | `{}` | Substituições por emulador: `RomsPath` (raiz base ou caminho completo do sistema), `InputType`. |
 
 Veja [`settings.example.json`](settings.example.json).
 
@@ -345,11 +379,12 @@ Os templates ficam em `Templates\<emulador>\...` e espelham o caminho relativo d
 | `{{InstallRoot}}` | Raiz de instalação do LaunchBox (com `\`) |
 | `{{InstallRootSlash}}` | Raiz de instalação com barras normais |
 | `{{InstallRootEscaped}}` | Raiz de instalação com barras escapadas (`\\`) |
-| `{{RomRoot}}` | Raiz de ROM resolvida (com `\`) |
-| `{{RomRootSlash}}` | Raiz de ROM resolvida com barras normais |
-| `{{RomRootEscaped}}` | Raiz de ROM resolvida com barras escapadas (`\\`) |
+| `{{RomRoot}}` | Raiz base compartilhada de ROM usada pelos templates (com `\`); os templates acrescentam sua pasta de sistema (ex.: `\WiiU`) |
+| `{{RomRootSlash}}` | Raiz base compartilhada de ROM com barras normais |
+| `{{RomRootEscaped}}` | Raiz base compartilhada de ROM com barras escapadas (`\\`) |
 | `{{Platform:Name}}` | Nome de pasta para uma plataforma do LaunchBox (ex.: `Wii U` → `WiiU`) |
 | `{{PinballWidthHex}}` / `{{PinballHeightHex}}` | Largura/altura do Visual Pinball em hexadecimal de 8 dígitos |
+| `{{PinballWidth}}` / `{{PinballHeight}}` | Largura/altura do Visual Pinball em decimal |
 | `{{Project64Line1}}` / `{{Project64Line2}}` | Linhas de controle do Project64 para o perfil de entrada escolhido |
 
 Caches, dumps de NAND, `yuzu\keys`, `psvita\sce_pfs-cache`, `telemetry_id`, `window_state.ini`, `get-config.bat` e `wrapper.json` propositalmente não são distribuídos em `Templates`.

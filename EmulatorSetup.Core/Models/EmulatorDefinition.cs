@@ -26,6 +26,15 @@ namespace EmulatorSetup.Core.Models
         /// <summary>Locale keys with manual notes shown in the UI.</summary>
         public List<string> NoteKeys { get; set; } = new List<string>();
 
+        /// <summary>
+        /// System subfolder below romm\roms for this emulator (e.g. GBA, WiiU).
+        /// Empty for emulators without a single system folder (RetroArch).
+        /// </summary>
+        public string RommSubfolder { get; set; } = string.Empty;
+
+        /// <summary>All system subfolders used by this emulator, primary first.</summary>
+        public List<string> RommSubfolders { get; set; } = new List<string>();
+
         public bool ManagesConfiguration => BuildPlans != null;
     }
 }

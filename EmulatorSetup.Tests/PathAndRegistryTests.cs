@@ -77,6 +77,21 @@ namespace EmulatorSetup.Tests
         }
 
         [Fact]
+        public void Unc_path_with_matching_tail_is_rebased_to_current_install_root()
+        {
+            var context = Context();
+            var rendered = @"C:\LaunchBoxRoot\Emuladores\Pinball\VPinMAME\inp";
+            var existing = @"\\Server-ByakkoKa\Compartilhados\Jogos\_GAMEBOX\Emuladores\Pinball\VPinMAME\inp";
+            Assert.Equal(
+                rendered,
+                PathValueResolver.Resolve(
+                    existing,
+                    rendered,
+                    @"{{InstallRoot}}\Emuladores\Pinball\VPinMAME\inp",
+                    context));
+        }
+
+        [Fact]
         public void Embedded_token_value_with_matching_skeleton_uses_rendered_value()
         {
             var context = Context();
@@ -152,6 +167,24 @@ namespace EmulatorSetup.Tests
                 "visualpinball/vp-config.reg");
         }
 
+        private static TargetPlan VisualPinballRegistryTarget(SetupContext context)
+        {
+            return EmulatorCatalog.Find("visualpinball").BuildPlans(context)
+                .Single(p => p.PlanId == "visualpinball.registry");
+        }
+
+        private static RegistryPlan VPinMamePlan(SetupContext context)
+        {
+            var raw = context.Templates.ReadText("visualpinball/vpinmame.reg");
+            var rendered = context.Render(raw);
+            return RegFileParser.BuildPlan(
+                rendered,
+                raw,
+                @"Software\Freeware\Visual PinMame\globals",
+                "vpinmame",
+                "visualpinball/vpinmame.reg");
+        }
+
         [Fact]
         public void RegFileParser_parses_reg_sections_strings_dwords_and_hex()
         {
@@ -212,7 +245,7 @@ namespace EmulatorSetup.Tests
                 var context = ContextWithBox(box, 1280, 720);
                 var plan = VisualPinballPlan(context);
                 var store = new FakeRegistryStore();
-                var target = EmulatorCatalog.Find("visualpinball").BuildPlans(context).Single();
+                var target = VisualPinballRegistryTarget(context);
                 var result = new TargetResult();
 
                 RegistryApplier.Apply(target, context, dryRun: false, restoreTemplate: false, box.Paths.BackupsDir, store, "visualpinball", result);
@@ -255,7 +288,7 @@ namespace EmulatorSetup.Tests
                     }
                 }
 
-                var target = EmulatorCatalog.Find("visualpinball").BuildPlans(context).Single();
+                var target = VisualPinballRegistryTarget(context);
                 var result = new TargetResult();
                 RegistryApplier.Apply(target, context, false, false, box.Paths.BackupsDir, store, "visualpinball", result);
 
@@ -292,7 +325,7 @@ namespace EmulatorSetup.Tests
                     }
                 }
 
-                var target = EmulatorCatalog.Find("visualpinball").BuildPlans(context).Single();
+                var target = VisualPinballRegistryTarget(context);
                 var result = new TargetResult();
                 RegistryApplier.Apply(target, context, false, false, box.Paths.BackupsDir, store, "visualpinball", result);
 
@@ -300,6 +333,146 @@ namespace EmulatorSetup.Tests
                 Assert.Equal("detail.unchanged", result.Detail);
                 Assert.Empty(store.Writes);
                 Assert.Empty(store.Backups);
+            }
+        }
+
+        [Fact]
+        public void Vpinmame_registry_template_marks_only_path_values_managed()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var context = ContextWithBox(box);
+                var plan = VPinMamePlan(context);
+                var all = plan.Sections.SelectMany(s => s.Values).ToList();
+
+                Assert.Equal(22, all.Count);
+                var managed = all.Where(v => v.Managed).Select(v => v.Name).OrderBy(n => n).ToArray();
+                Assert.Equal(new[]
+                {
+                    "artwork_directory", "cfg_directory", "cheat_file", "diff_directory",
+                    "hiscore_directory", "history_file", "input_directory", "mameinfo_file",
+                    "memcard_directory", "nvram_directory", "rompath", "samplepath",
+                    "snapshot_directory", "state_directory", "wave_directory"
+                }, managed);
+
+                var rompath = all.Single(v => v.Name == "rompath");
+                Assert.Equal(box.Root + @"\Emuladores\Pinball\VPinMAME\roms", rompath.StringData);
+                Assert.Equal(@"{{InstallRoot}}\Emuladores\Pinball\VPinMAME\roms", rompath.RawValueTemplate);
+                Assert.False(all.Single(v => v.Name == "window").Managed);
+                Assert.False(all.Single(v => v.Name == "low_latency_throttle").Managed);
+            }
+        }
+
+        [Fact]
+        public void Vpinmame_registry_seeds_all_values_when_globals_key_is_missing()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var context = ContextWithBox(box);
+                var store = new FakeRegistryStore();
+                var target = EmulatorCatalog.Find("visualpinball").BuildPlans(context)
+                    .Single(p => p.PlanId == "visualpinball.vpinmame");
+                var result = new TargetResult();
+
+                RegistryApplier.Apply(target, context, false, false, box.Paths.BackupsDir, store, "visualpinball", result);
+
+                Assert.Equal(TargetAction.Create, result.Action);
+                Assert.Equal("detail.registrySeeded", result.Detail);
+                Assert.Equal(@"HKCU\Software\Freeware\Visual PinMame\globals", result.TargetPath);
+                Assert.Equal(22, store.Writes.Count);
+                Assert.Empty(store.Backups);
+                Assert.Equal(
+                    box.Root + @"\Emuladores\Pinball\VPinMAME\roms",
+                    store.Peek(@"Software\Freeware\Visual PinMame\globals", "rompath").StringValue);
+                Assert.Equal(0, store.Peek(@"Software\Freeware\Visual PinMame\globals", "window").DwordValue);
+            }
+        }
+
+        [Fact]
+        public void Vpinmame_registry_rebases_stale_and_unc_paths_and_preserves_other_values()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var context = ContextWithBox(box);
+                const string subKey = @"Software\Freeware\Visual PinMame\globals";
+                const string gameKey = @"Software\Freeware\Visual PinMame\simpsons";
+                var basePath = box.Root + @"\Emuladores\Pinball\VPinMAME";
+                var staleBase = @"D:\Jogos\Emuladores\Pinball\VPinMAME";
+                var uncBase = @"\\Server-ByakkoKa\Compartilhados\Jogos\_GAMEBOX\Emuladores\Pinball\VPinMAME";
+                var store = new FakeRegistryStore();
+
+                store.SeedValue(subKey, "rompath", staleBase + @"\roms");
+                store.SeedValue(subKey, "samplepath", staleBase + @"\samples");
+                store.SeedValue(subKey, "cfg_directory", basePath + @"\cfg");
+                store.SeedValue(subKey, "nvram_directory", staleBase + @"\nvram");
+                store.SeedValue(subKey, "memcard_directory", staleBase + @"\memcard");
+                store.SeedValue(subKey, "input_directory", uncBase + @"\inp");
+                store.SeedValue(subKey, "hiscore_directory", uncBase + @"\hi");
+                store.SeedValue(subKey, "state_directory", staleBase + @"\sta");
+                store.SeedValue(subKey, "artwork_directory", staleBase + @"\artwork");
+                store.SeedValue(subKey, "snapshot_directory", @"X:\Custom\snap");
+                store.SeedValue(subKey, "diff_directory", uncBase + @"\diff");
+                store.SeedValue(subKey, "wave_directory", staleBase + @"\wave");
+                store.SeedValue(subKey, "cheat_file", uncBase + @"\cheat.dat");
+                store.SeedValue(subKey, "history_file", staleBase + @"\history.dat");
+                store.SeedValue(subKey, "mameinfo_file", staleBase + @"\mameinfo.dat");
+                store.SeedDword(subKey, "window", 1);
+                store.SeedValue(subKey, "screen", "custom-screen");
+                store.SeedDword(subKey, "mouse", 1);
+                store.SeedDword(subKey, "joystick", 1);
+                store.SeedDword(subKey, "steadykey", 1);
+                store.SeedDword(subKey, "cpu_affinity_mask", 3);
+                store.SeedDword(subKey, "low_latency_throttle", 0);
+                store.SeedValue(subKey, "unrelated", "keep-me");
+                store.SeedValue(gameKey, "rompath", @"Z:\PerGame\roms");
+
+                var target = EmulatorCatalog.Find("visualpinball").BuildPlans(context)
+                    .Single(p => p.PlanId == "visualpinball.vpinmame");
+
+                var dryRun = new TargetResult();
+                RegistryApplier.Apply(target, context, true, false, box.Paths.BackupsDir, store, "visualpinball", dryRun);
+                Assert.Equal(TargetAction.Update, dryRun.Action);
+                Assert.Equal(13, dryRun.Changes.Count);
+                Assert.Empty(store.Writes);
+                Assert.Empty(store.Backups);
+
+                var result = new TargetResult();
+                RegistryApplier.Apply(target, context, false, false, box.Paths.BackupsDir, store, "visualpinball", result);
+
+                Assert.Equal(TargetAction.Update, result.Action);
+                Assert.Equal("detail.registryUpdated", result.Detail);
+                Assert.Equal(13, store.Writes.Count);
+                Assert.Equal(13, result.Changes.Count);
+                Assert.Single(store.Backups);
+                Assert.EndsWith(Path.Combine("visualpinball", "vpinmame.reg"), store.Backups[0], StringComparison.OrdinalIgnoreCase);
+                Assert.Equal(subKey, store.BackedSubKeys.Single());
+
+                Assert.Equal(basePath + @"\roms", store.Peek(subKey, "rompath").StringValue);
+                Assert.Equal(basePath + @"\inp", store.Peek(subKey, "input_directory").StringValue);
+                Assert.Equal(basePath + @"\hi", store.Peek(subKey, "hiscore_directory").StringValue);
+                Assert.Equal(basePath + @"\diff", store.Peek(subKey, "diff_directory").StringValue);
+                Assert.Equal(basePath + @"\cheat.dat", store.Peek(subKey, "cheat_file").StringValue);
+                Assert.Equal(basePath + @"\mameinfo.dat", store.Peek(subKey, "mameinfo_file").StringValue);
+                Assert.Equal(basePath + @"\cfg", store.Peek(subKey, "cfg_directory").StringValue);
+                Assert.Equal(@"X:\Custom\snap", store.Peek(subKey, "snapshot_directory").StringValue);
+
+                Assert.Equal(1, store.Peek(subKey, "window").DwordValue);
+                Assert.Equal("custom-screen", store.Peek(subKey, "screen").StringValue);
+                Assert.Equal(1, store.Peek(subKey, "mouse").DwordValue);
+                Assert.Equal(1, store.Peek(subKey, "joystick").DwordValue);
+                Assert.Equal(1, store.Peek(subKey, "steadykey").DwordValue);
+                Assert.Equal(3, store.Peek(subKey, "cpu_affinity_mask").DwordValue);
+                Assert.Equal(0, store.Peek(subKey, "low_latency_throttle").DwordValue);
+                Assert.Equal("keep-me", store.Peek(subKey, "unrelated").StringValue);
+                Assert.Equal(@"Z:\PerGame\roms", store.Peek(gameKey, "rompath").StringValue);
+
+                var writesAfterUpdate = store.Writes.Count;
+                var backupsAfterUpdate = store.Backups.Count;
+                var again = new TargetResult();
+                RegistryApplier.Apply(target, context, false, false, box.Paths.BackupsDir, store, "visualpinball", again);
+                Assert.Equal(TargetAction.Unchanged, again.Action);
+                Assert.Equal(writesAfterUpdate, store.Writes.Count);
+                Assert.Equal(backupsAfterUpdate, store.Backups.Count);
             }
         }
 

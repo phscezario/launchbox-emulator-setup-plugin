@@ -17,6 +17,43 @@ namespace EmulatorSetup.Core.Configurators
         public const string AppCompatLayersKey = @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
         public const string Win7RtmFlag = "WIN7RTM";
 
+        // System folders below romm\roms, matching the layout of \\Server-ByakkoKa\roms
+        // (mirrored locally under Roms\romm\roms). Primary folder first.
+        private static readonly Dictionary<string, string[]> RommSubfoldersByKey =
+            new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "visualpinball", new[] { "Pinball" } },
+                { "rpcs3", new[] { "PS3" } },
+                { "psvita", new[] { "PSVita" } },
+                { "retroarch", Array.Empty<string>() },
+                { "yuzu", new[] { "Switch" } },
+                { "teknoparrot", new[] { "TaitoX" } },
+                { "cemu", new[] { "WiiU" } },
+                { "xemu", new[] { "Xbox" } },
+                { "xenia", new[] { "Xbox360" } },
+                { "citra", new[] { "3DS" } },
+                { "dolphin", new[] { "Gamecube", "Wii" } },
+                { "epsxe", new[] { "PS1" } },
+                { "flycast", new[] { "Dreamcast", "Naomi", "Atomiswave" } },
+                { "fusion", new[] { "MegaDrive", "MasterSystem", "GameGear", "Sega32X" } },
+                {
+                    "mame", new[]
+                    {
+                        "ArcadeClassics", "ArcadeHacks", "ArcadeMisc", "Cave", "CPS",
+                        "NeoGeo", "Naomi", "Atomiswave", "Model2", "STV", "System22"
+                    }
+                },
+                { "melonds", new[] { "NDS" } },
+                { "oswan", new[] { "WonderSwan" } },
+                { "pcsx2", new[] { "PS2" } },
+                { "ppsspp", new[] { "PSP" } },
+                { "project64", new[] { "N64" } },
+                { "ssf", new[] { "Saturn" } },
+                { "virtualnes", new[] { "NES" } },
+                { "visualboy", new[] { "GBA", "GB", "GBC" } },
+                { "yabause", new[] { "Saturn" } }
+            };
+
         private static readonly Lazy<List<EmulatorDefinition>> Definitions = new Lazy<List<EmulatorDefinition>>(BuildCatalog);
 
         public static IReadOnlyList<EmulatorDefinition> All => Definitions.Value;
@@ -62,7 +99,7 @@ namespace EmulatorSetup.Core.Configurators
                         @"Emuladores\Pinball\VPinball995.exe",
                         @"Emuladores\Pinball\VPinball.exe"
                     },
-                    new[] { "note.visualpinball.vpinmame" }),
+                    new[] { "note.visualpinball.vpinmame", "note.visualpinball.plugins" }),
 
                 Def("rpcs3", "RPCS3", "rpcs3", Rpcs3,
                     new[] { "RPCS3" },
@@ -169,6 +206,10 @@ namespace EmulatorSetup.Core.Configurators
             string[] executableCandidates,
             string[] noteKeys = null)
         {
+            var subfolders = RommSubfoldersByKey.TryGetValue(key, out var mapped) && mapped != null
+                ? mapped
+                : Array.Empty<string>();
+
             return new EmulatorDefinition
             {
                 Key = key,
@@ -177,20 +218,29 @@ namespace EmulatorSetup.Core.Configurators
                 BuildPlans = buildPlans,
                 RegistrationTitles = new List<string>(registrationTitles ?? Array.Empty<string>()),
                 ExecutableCandidates = new List<string>(executableCandidates ?? Array.Empty<string>()),
-                NoteKeys = new List<string>(noteKeys ?? Array.Empty<string>())
+                NoteKeys = new List<string>(noteKeys ?? Array.Empty<string>()),
+                RommSubfolder = subfolders.Length > 0 ? subfolders[0] : string.Empty,
+                RommSubfolders = new List<string>(subfolders)
             };
         }
 
         // ---------------------------------------------------------------- targets
 
-        private static TargetPlan FileTarget(SetupContext context, string planId, string displayTarget, string targetPath, string templatePath)
+        private static TargetPlan FileTarget(
+            SetupContext context,
+            string planId,
+            string displayTarget,
+            string targetPath,
+            string templatePath,
+            bool partialTemplate = false)
         {
             return new TargetPlan
             {
                 PlanId = planId,
                 DisplayTarget = displayTarget,
                 TargetPath = targetPath,
-                TemplatePath = templatePath
+                TemplatePath = templatePath,
+                PartialTemplate = partialTemplate
             };
         }
 
@@ -484,6 +534,23 @@ namespace EmulatorSetup.Core.Configurators
 
         private static IEnumerable<TargetPlan> VisualPinball(SetupContext c)
         {
+            // VPX 10.8 reads VPinballX.ini from the install folder when a portable
+            // ini exists, otherwise from %APPDATA%\VPinballX (mirrors xemu).
+            var portableIni = c.ResolveTarget(@"Emuladores\Pinball\VPinballX.ini");
+            var isPortable = File.Exists(portableIni);
+            yield return FileTarget(c, "visualpinball.ini",
+                isPortable ? @"Emuladores\Pinball\VPinballX.ini" : @"%APPDATA%\VPinballX\VPinballX.ini",
+                isPortable ? portableIni : c.AppData("VPinballX", "VPinballX.ini"),
+                "visualpinball/VPinballX.ini",
+                partialTemplate: true);
+
+            // VPinMAME globals: only the path values with tokens are managed;
+            // non-path globals and per-game keys are never touched.
+            yield return RegistryTemplateTarget("visualpinball.vpinmame",
+                @"HKCU\Software\Freeware\Visual PinMame\globals",
+                @"Software\Freeware\Visual PinMame\globals", "vpinmame", "visualpinball/vpinmame.reg");
+
+            // Legacy DX9 registry target kept for older VPX versions.
             yield return RegistryTemplateTarget("visualpinball.registry",
                 @"HKCU\SOFTWARE\Visual Pinball\DX9\Player",
                 @"SOFTWARE\Visual Pinball\DX9\Player", "visualpinball", "visualpinball/vp-config.reg");
