@@ -133,7 +133,8 @@ already provides it, matching the RomM plugin's deployment.
   the self-update check runs before it and regardless of `RunOnStartup`
   (skipped for `-recovery`, controlled by `AutoUpdateEnabled`).
 - All UI strings come from `EmulatorSetup.Core\Locales\{en,pt-BR}.json`;
-  keep both files in parity.
+  keep both files in parity (see `docs\localization.md`). Saving settings
+  re-initializes `LocaleManager` and refreshes the open Settings form live.
 - `settings.json` keys: `InputType`, `PinballWidth`, `PinballHeight`,
   `RunOnStartup`, `AutoUpdateEnabled`, `UpdateTemplates`, `AdoptRommRomsPath`,
   `RomsPath`, `Language`, `Emulators`.

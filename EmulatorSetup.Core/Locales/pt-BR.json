@@ -28,6 +28,8 @@
     "tools.dry_run": "Simulação (somente prévia; nenhum arquivo, registro ou atalho é alterado)",
     "tools.result": "Resultado",
     "tools.result.empty": "(nenhuma ação executada ainda)",
+    "tools.result.backup": "backup: {0}",
+    "tools.result.exit": "código de saída: {0}",
     "tools.done.ok": "{0} ação(ões) concluída(s).",
     "tools.done.problems": "{0} ação(ões) concluída(s) com {1} item(ns) ausente(s)/com falha.",
     "tools.status.done": "Concluído",

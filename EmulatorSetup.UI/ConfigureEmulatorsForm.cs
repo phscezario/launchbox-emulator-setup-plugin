@@ -43,6 +43,7 @@ namespace EmulatorSetup.UI
         private TextBox _reportBox;
 
         private PluginSettings _settings;
+        private readonly List<Action> _localeRefresh = new List<Action>();
 
         public ConfigureEmulatorsForm(LaunchBoxPaths paths)
         {
@@ -82,12 +83,12 @@ namespace EmulatorSetup.UI
             // Environment summary.
             var environmentGroup = new GroupBox
             {
-                Text = LocaleManager.Get("configure.info.group"),
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Padding = new Padding(10, 6, 10, 8)
             };
+            TrackLocale(environmentGroup, "Text", "configure.info.group");
             _environmentLabel = new Label
             {
                 AutoSize = true,
@@ -100,13 +101,13 @@ namespace EmulatorSetup.UI
             // General settings.
             var settingsGroup = new GroupBox
             {
-                Text = LocaleManager.Get("settings.group"),
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Padding = new Padding(10, 6, 10, 8),
                 Margin = new Padding(0, 8, 0, 8)
             };
+            TrackLocale(settingsGroup, "Text", "settings.group");
             var grid = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -124,18 +125,16 @@ namespace EmulatorSetup.UI
 
             var row = 0;
 
-            grid.Controls.Add(UiKit.Label(LocaleManager.Get("settings.input_type")), 0, row);
+            grid.Controls.Add(CreateLocalizedLabel("settings.input_type"), 0, row);
             _inputCombo = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Width = 220,
                 Anchor = AnchorStyles.Left | AnchorStyles.Top
             };
-            _inputCombo.Items.Add(LocaleManager.Get("input.gamepad"));
-            _inputCombo.Items.Add(LocaleManager.Get("input.arcade"));
             grid.Controls.Add(_inputCombo, 1, row++);
 
-            grid.Controls.Add(UiKit.Label(LocaleManager.Get("settings.pinball_width")), 0, row);
+            grid.Controls.Add(CreateLocalizedLabel("settings.pinball_width"), 0, row);
             _pinballWidth = new NumericUpDown
             {
                 Minimum = 0,
@@ -145,7 +144,7 @@ namespace EmulatorSetup.UI
             };
             grid.Controls.Add(_pinballWidth, 1, row++);
 
-            grid.Controls.Add(UiKit.Label(LocaleManager.Get("settings.pinball_height")), 0, row);
+            grid.Controls.Add(CreateLocalizedLabel("settings.pinball_height"), 0, row);
             _pinballHeight = new NumericUpDown
             {
                 Minimum = 0,
@@ -167,45 +166,45 @@ namespace EmulatorSetup.UI
 
             _runOnStartup = new CheckBox
             {
-                Text = LocaleManager.Get("settings.run_on_startup"),
                 AutoSize = true,
                 Margin = new Padding(3, 4, 3, 4)
             };
+            TrackLocale(_runOnStartup, "Text", "settings.run_on_startup");
             grid.Controls.Add(_runOnStartup, 0, row);
             grid.SetColumnSpan(_runOnStartup, 2);
             row++;
 
             _autoUpdate = new CheckBox
             {
-                Text = LocaleManager.Get("settings.auto_update"),
                 AutoSize = true,
                 Margin = new Padding(3, 4, 3, 4)
             };
+            TrackLocale(_autoUpdate, "Text", "settings.auto_update");
             grid.Controls.Add(_autoUpdate, 0, row);
             grid.SetColumnSpan(_autoUpdate, 2);
             row++;
 
             _updateTemplates = new CheckBox
             {
-                Text = LocaleManager.Get("settings.update_templates"),
                 AutoSize = true,
                 Margin = new Padding(3, 4, 3, 4)
             };
+            TrackLocale(_updateTemplates, "Text", "settings.update_templates");
             grid.Controls.Add(_updateTemplates, 0, row);
             grid.SetColumnSpan(_updateTemplates, 2);
             row++;
 
             _adoptRomm = new CheckBox
             {
-                Text = LocaleManager.Get("settings.adopt_romm"),
                 AutoSize = true,
                 Margin = new Padding(3, 4, 3, 4)
             };
+            TrackLocale(_adoptRomm, "Text", "settings.adopt_romm");
             grid.Controls.Add(_adoptRomm, 0, row);
             grid.SetColumnSpan(_adoptRomm, 2);
             row++;
 
-            grid.Controls.Add(UiKit.Label(LocaleManager.Get("settings.roms_path")), 0, row);
+            grid.Controls.Add(CreateLocalizedLabel("settings.roms_path"), 0, row);
             var romsPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -230,16 +229,16 @@ namespace EmulatorSetup.UI
 
             var romsHint = new Label
             {
-                Text = LocaleManager.Get("settings.roms_path.hint"),
                 AutoSize = true,
                 ForeColor = SystemColors.GrayText,
                 Margin = new Padding(3, 0, 3, 6)
             };
+            TrackLocale(romsHint, "Text", "settings.roms_path.hint");
             grid.Controls.Add(romsHint, 0, row);
             grid.SetColumnSpan(romsHint, 2);
             row++;
 
-            grid.Controls.Add(UiKit.Label(LocaleManager.Get("settings.language")), 0, row);
+            grid.Controls.Add(CreateLocalizedLabel("settings.language"), 0, row);
             _languageCombo = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
@@ -257,6 +256,7 @@ namespace EmulatorSetup.UI
                 Margin = new Padding(0, 6, 0, 0)
             };
             var saveButton = UiKit.Button(LocaleManager.Get("configure.save_settings"), OnSaveSettings);
+            TrackLocale(saveButton, "Text", "configure.save_settings");
             _statusLabel = new Label
             {
                 AutoSize = true,
@@ -280,21 +280,30 @@ namespace EmulatorSetup.UI
                 WrapContents = true,
                 Margin = new Padding(0, 0, 0, 8)
             };
-            actions.Controls.Add(UiKit.Button(LocaleManager.Get("configure.dry_run"), OnDryRun));
-            actions.Controls.Add(UiKit.Button(LocaleManager.Get("configure.run_setup"), OnRunSetup));
-            actions.Controls.Add(UiKit.Button(LocaleManager.Get("configure.view_log"), OnViewLog));
+            var dryRunButton = UiKit.Button(LocaleManager.Get("configure.dry_run"), OnDryRun);
+            TrackLocale(dryRunButton, "Text", "configure.dry_run");
+            actions.Controls.Add(dryRunButton);
+            var runSetupButton = UiKit.Button(LocaleManager.Get("configure.run_setup"), OnRunSetup);
+            TrackLocale(runSetupButton, "Text", "configure.run_setup");
+            actions.Controls.Add(runSetupButton);
+            var viewLogButton = UiKit.Button(LocaleManager.Get("configure.view_log"), OnViewLog);
+            TrackLocale(viewLogButton, "Text", "configure.view_log");
+            actions.Controls.Add(viewLogButton);
             _checkUpdatesButton = UiKit.Button(LocaleManager.Get("configure.check_updates"), OnCheckForUpdates);
+            TrackLocale(_checkUpdatesButton, "Text", "configure.check_updates");
             actions.Controls.Add(_checkUpdatesButton);
-            actions.Controls.Add(UiKit.Button(LocaleManager.Get("log.close"), (s, e) => Close()));
+            var closeButton = UiKit.Button(LocaleManager.Get("log.close"), (s, e) => Close());
+            TrackLocale(closeButton, "Text", "log.close");
+            actions.Controls.Add(closeButton);
             root.Controls.Add(actions, 0, 2);
 
             // Report.
             var reportGroup = new GroupBox
             {
-                Text = LocaleManager.Get("configure.report.title"),
                 Dock = DockStyle.Fill,
                 Padding = new Padding(8)
             };
+            TrackLocale(reportGroup, "Text", "configure.report.title");
             _reportBox = UiKit.MultiLineReadOnly();
             reportGroup.Controls.Add(_reportBox);
             root.Controls.Add(reportGroup, 0, 3);
@@ -302,10 +311,56 @@ namespace EmulatorSetup.UI
             Controls.Add(root);
         }
 
+        private Label CreateLocalizedLabel(string key)
+        {
+            var label = UiKit.Label(LocaleManager.Get(key));
+            TrackLocale(label, "Text", key);
+            return label;
+        }
+
+        /// <summary>
+        /// Registers a control text refresh so switching the language in Settings
+        /// updates the already-open form immediately (without a LaunchBox restart).
+        /// </summary>
+        private void TrackLocale(Control control, string propertyName, string key)
+        {
+            if (control == null)
+            {
+                return;
+            }
+
+            var property = control.GetType().GetProperty(propertyName);
+            Action apply = () =>
+            {
+                var value = LocaleManager.Get(key);
+                if (property != null && property.CanWrite)
+                {
+                    property.SetValue(control, value, null);
+                }
+            };
+            apply();
+            _localeRefresh.Add(apply);
+        }
+
+        private void ApplyLanguageToControls()
+        {
+            Text = LocaleManager.Get("form.configure.title");
+            foreach (var refresh in _localeRefresh)
+            {
+                refresh();
+            }
+
+            LoadSettingsIntoControls();
+            RefreshEnvironment();
+        }
+
         private void LoadSettingsIntoControls()
         {
             var screen = UiKit.PrimaryScreenSize();
             _pinballHint.Text = LocaleManager.Get("settings.pinball_hint", screen.Width, screen.Height);
+            _inputCombo.Items.Clear();
+            _inputCombo.Items.Add(LocaleManager.Get("input.gamepad"));
+            _inputCombo.Items.Add(LocaleManager.Get("input.arcade"));
             _inputCombo.SelectedIndex = EmulatorInputTypes.Normalize(_settings.InputType) == EmulatorInputTypes.Arcade ? 1 : 0;
             _pinballWidth.Value = ClampNumeric(_settings.PinballWidth, _pinballWidth);
             _pinballHeight.Value = ClampNumeric(_settings.PinballHeight, _pinballHeight);
@@ -393,8 +448,21 @@ namespace EmulatorSetup.UI
             try
             {
                 var updated = BuildSettingsFromControls();
+                var resolvedLanguage = LocaleManager.ResolveLanguage(updated.Language);
+                var languageChanged = !string.Equals(
+                    LocaleManager.CurrentLanguage,
+                    resolvedLanguage,
+                    StringComparison.OrdinalIgnoreCase);
+
                 SettingsStore.Save(_paths, updated);
                 _settings = updated;
+
+                if (languageChanged)
+                {
+                    LocaleManager.Initialize(_paths.LocalesDir, resolvedLanguage);
+                    ApplyLanguageToControls();
+                }
+
                 _statusLabel.Text = LocaleManager.Get("configure.saved");
                 return true;
             }

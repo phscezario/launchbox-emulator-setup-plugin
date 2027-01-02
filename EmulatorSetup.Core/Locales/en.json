@@ -28,6 +28,8 @@
     "tools.dry_run": "Dry run (preview only; no files, registry or shortcuts are changed)",
     "tools.result": "Result",
     "tools.result.empty": "(no action run yet)",
+    "tools.result.backup": "backup: {0}",
+    "tools.result.exit": "exit code: {0}",
     "tools.done.ok": "{0} action(s) finished.",
     "tools.done.problems": "{0} action(s) finished with {1} missing/failed item(s).",
     "tools.status.done": "Done",

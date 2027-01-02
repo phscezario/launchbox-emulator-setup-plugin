@@ -30,7 +30,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 - **Never purges or deletes**: config files that already exist are patched field by field or restored on demand; nothing is removed from disk. Backups of the first change are kept as `<file>.bak` (or `Backups\<emulator>\<file>.bak` for registry files).
 - **Safe writes**: every file is written to a temporary file in the same folder, then moved into place. Existing encodings (UTF-8 with/without BOM, UTF-16, ANSI) are preserved.
 - **Templates are editable**: see `Templates\<emulator>\` in the plugin folder. "Restore template" re-renders a template over a config file (preserving the original as `.bak`).
-- **Bilingual UI**: English and Português (Brasil). `Language: "auto"` follows the system UI culture (`pt*` → `pt-BR`, otherwise `en`); `"en"` and `"pt-BR"` can also be selected in the settings.
+- **Bilingual UI**: English and Português (Brasil). `Language: "auto"` follows the system UI culture (`pt*` → `pt-BR`, otherwise `en`); `"en"` and `"pt-BR"` can also be selected in the settings, and saving the settings applies the new language immediately (no restart).
 - **Read-only RomM integration**: the plugin reads `RomsPath` from the RomM LaunchBox Integration plugin's `settings.json` and never writes to it.
 - **Self-contained support tools**: `Modes\` ships the mode XML/boot-script inputs (generated scripts go to `Modes\Generated\`, ignored) and `Vendor\README.md` lists the installers/presets expected under `Vendor\Dependencies`, `Vendor\Portals`, `Vendor\Controllers` and `Vendor\Controllers\X360CE`. Binaries in `Vendor\` are never committed and never packaged in releases.
 
@@ -296,7 +296,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 - **Nunca apaga nada**: arquivos existentes são corrigidos campo a campo ou restaurados sob demanda; nada é removido do disco. O backup da primeira alteração fica em `<arquivo>.bak` (ou `Backups\<emulador>\<arquivo>.bak` para arquivos de registro).
 - **Gravação segura**: cada arquivo é escrito em um temporário na mesma pasta e movido para o destino. A codificação existente (UTF-8 com/sem BOM, UTF-16, ANSI) é preservada.
 - **Templates editáveis**: ficam em `Templates\<emulador>\` na pasta do plugin. "Restaurar template" regera o arquivo a partir do template (mantendo o original como `.bak`).
-- **Interface bilíngue**: inglês e português do Brasil. `Language: "auto"` segue a cultura da interface do Windows (`pt*` → `pt-BR`, caso contrário `en`); `"en"` e `"pt-BR"` também podem ser escolhidos nas configurações.
+- **Interface bilíngue**: inglês e português do Brasil. `Language: "auto"` segue a cultura da interface do Windows (`pt*` → `pt-BR`, caso contrário `en`); `"en"` e `"pt-BR"` também podem ser escolhidos nas configurações, e salvar as configurações aplica o novo idioma na hora (sem reiniciar).
 - **Integração RomM somente leitura**: o plugin lê `RomsPath` do `settings.json` do plugin RomM LaunchBox Integration e nunca grava nesse arquivo.
 - **Ferramentas autocontidas**: `Modes\` traz os XMLs e scripts-base dos modos (os scripts gerados ficam em `Modes\Generated\`, ignorado) e `Vendor\README.md` lista os instaladores/presets esperados em `Vendor\Dependencies`, `Vendor\Portals`, `Vendor\Controllers` e `Vendor\Controllers\X360CE`. Binários em `Vendor\` nunca são commitados nem vão para as releases.
 

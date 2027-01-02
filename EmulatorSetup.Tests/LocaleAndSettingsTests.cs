@@ -96,6 +96,65 @@ namespace EmulatorSetup.Tests
             Assert.Contains(languages, l => l.Key == "pt-BR" && l.Value == "Português (Brasil)");
         }
 
+        [Fact]
+        public void Missing_key_in_selected_language_falls_back_to_english()
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "emulator-setup-locale-" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(
+                    Path.Combine(folder, "en.json"),
+                    "{\"Language\":\"English\",\"Strings\":{\"only.english\":\"English fallback\"}}");
+                File.WriteAllText(
+                    Path.Combine(folder, "pt-BR.json"),
+                    "{\"Language\":\"Português (Brasil)\",\"Strings\":{\"only.portuguese\":\"Português\"}}");
+
+                LocaleManager.Initialize(folder, "pt-BR");
+                Assert.Equal("Português", LocaleManager.Get("only.portuguese"));
+                Assert.Equal("English fallback", LocaleManager.Get("only.english"));
+                Assert.Equal("[missing.key]", LocaleManager.Get("missing.key"));
+            }
+            finally
+            {
+                LocaleManager.Initialize(LocaleFolder, "en");
+                try
+                {
+                    Directory.Delete(folder, recursive: true);
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        [Fact]
+        public void Unknown_language_file_falls_back_to_english()
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "emulator-setup-locale-" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(
+                    Path.Combine(folder, "en.json"),
+                    "{\"Language\":\"English\",\"Strings\":{\"greeting\":\"Hello\"}}");
+
+                LocaleManager.Initialize(folder, "xx-YY");
+                Assert.Equal("Hello", LocaleManager.Get("greeting"));
+            }
+            finally
+            {
+                LocaleManager.Initialize(LocaleFolder, "en");
+                try
+                {
+                    Directory.Delete(folder, recursive: true);
+                }
+                catch
+                {
+                }
+            }
+        }
+
         private static Dictionary<string, string> LoadStrings(string file)
         {
             var root = JObject.Parse(File.ReadAllText(Path.Combine(LocaleFolder, file)));
