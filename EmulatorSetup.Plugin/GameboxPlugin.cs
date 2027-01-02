@@ -6,6 +6,8 @@ using EmulatorSetup.Core.Locale;
 using EmulatorSetup.Core.Logging;
 using EmulatorSetup.Core.Paths;
 using EmulatorSetup.Core.Storage;
+using EmulatorSetup.Core.Updates;
+using EmulatorSetup.UI.Updates;
 using Unbroken.LaunchBox.Plugins;
 using Unbroken.LaunchBox.Plugins.Data;
 
@@ -21,7 +23,7 @@ namespace EmulatorSetup.Plugin
     {
         private static int _running;
 
-        public void OnEventRaised(string eventType)
+        public async void OnEventRaised(string eventType)
         {
             try
             {
@@ -50,6 +52,37 @@ namespace EmulatorSetup.Plugin
                     return;
                 }
 
+                // Self-update runs before the startup setup (and independently of
+                // RunOnStartup). Applying the update exits LaunchBox, so nothing
+                // else may run in parallel and have the process killed midway.
+                var hadPendingUpdate = GitHubUpdateService.HasPendingUpdate();
+                var updateOrchestrator = new PluginUpdateOrchestrator(
+                    new WinFormsUpdatePrompts(),
+                    getDefaultUpdateTemplates: () => settings.UpdateTemplates,
+                    log: message =>
+                    {
+                        try
+                        {
+                            new SetupLog(paths.LogsDir).Info("[update] " + message);
+                        }
+                        catch
+                        {
+                        }
+                    });
+
+                if (updateOrchestrator.HandlePendingOnStartup() == StartupUpdateOutcome.Applying)
+                {
+                    return;
+                }
+
+                if (!hadPendingUpdate && settings.AutoUpdateEnabled)
+                {
+                    if (await updateOrchestrator.CheckAndPromptOnStartupAsync().ConfigureAwait(true) == StartupUpdateOutcome.Applying)
+                    {
+                        return;
+                    }
+                }
+
                 if (!settings.RunOnStartup)
                 {
                     return;
@@ -60,7 +93,7 @@ namespace EmulatorSetup.Plugin
                     return;
                 }
 
-                Task.Run(() =>
+                _ = Task.Run(() =>
                 {
                     try
                     {

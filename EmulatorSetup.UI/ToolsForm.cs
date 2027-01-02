@@ -946,12 +946,12 @@ namespace EmulatorSetup.UI
 
                 if (!string.IsNullOrWhiteSpace(outcome.BackupPath))
                 {
-                    line.Append(" | backup: ").Append(outcome.BackupPath);
+                    line.Append(" | ").Append(LocaleManager.Get("tools.result.backup", outcome.BackupPath));
                 }
 
                 if (outcome.ExitCode.HasValue)
                 {
-                    line.Append(" | exit: ").Append(outcome.ExitCode.Value);
+                    line.Append(" | ").Append(LocaleManager.Get("tools.result.exit", outcome.ExitCode.Value));
                 }
 
                 sb.AppendLine(line.ToString());

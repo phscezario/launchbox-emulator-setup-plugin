@@ -30,7 +30,7 @@ O plugin substitui os antigos `_Config\*.bat` / `ConfigEmuladores.bat`. Os templ
 - **Never purges or deletes**: config files that already exist are patched field by field or restored on demand; nothing is removed from disk. Backups of the first change are kept as `<file>.bak` (or `Backups\<emulator>\<file>.bak` for registry files).
 - **Safe writes**: every file is written to a temporary file in the same folder, then moved into place. Existing encodings (UTF-8 with/without BOM, UTF-16, ANSI) are preserved.
 - **Templates are editable**: see `Templates\<emulator>\` in the plugin folder. "Restore template" re-renders a template over a config file (preserving the original as `.bak`).
-- **Bilingual UI**: English and Português (Brasil). `Language: "auto"` follows the system UI culture (`pt*` → `pt-BR`, otherwise `en`); `"en"` and `"pt-BR"` can also be selected in the settings.
+- **Bilingual UI**: English and Português (Brasil). `Language: "auto"` follows the system UI culture (`pt*` → `pt-BR`, otherwise `en`); `"en"` and `"pt-BR"` can also be selected in the settings, and saving the settings applies the new language immediately (no restart).
 - **Read-only RomM integration**: the plugin reads `RomsPath` from the RomM LaunchBox Integration plugin's `settings.json` and never writes to it.
 - **Self-contained support tools**: `Modes\` ships the mode XML/boot-script inputs (generated scripts go to `Modes\Generated\`, ignored) and `Vendor\README.md` lists the installers/presets expected under `Vendor\Dependencies`, `Vendor\Portals`, `Vendor\Controllers` and `Vendor\Controllers\X360CE`. Binaries in `Vendor\` are never committed and never packaged in releases.
 
@@ -157,6 +157,15 @@ The old `_Config` helper scripts are rebuilt inside the plugin. Nothing is downl
 
 Global **Dry run** previews every action without writing files, registry values or shortcuts. Emulators whose executable is missing are reported as *Missing* and skipped.
 
+### Automatic updates
+
+The plugin can update itself from GitHub Releases (`phscezario/launchbox-emulator-setup-plugin`):
+
+- At LaunchBox startup (independent of `RunOnStartup`, never in `-recovery`), with `AutoUpdateEnabled` on, it checks the latest release and asks before downloading. **Gamebox: Settings → Check for updates** runs the same check manually.
+- After the download, **Update now** stages `EmulatorSetup.CLI.exe` outside the plugin folder; the CLI closes LaunchBox, replaces the plugin files, reconciles obsolete files, verifies the installed version and restarts LaunchBox. **Later** keeps the download pending and offers it again on the next start.
+- Update safety matches `Deploy-Plugin.ps1`: `settings.json` is never overwritten (only seeded when missing), `Logs`, `Backups`, `Vendor` (except `Vendor\README.md`) and `Modes\Generated` are never replaced or deleted, and backup folders (`_backup_*`, `*.bak`) are kept.
+- Existing templates in `Templates\` are preserved by default (new templates from the package are added). Mark the option in the update prompt or enable `UpdateTemplates` to overwrite them; the previous files are backed up under `Backups\Update_<timestamp>\Templates`.
+
 ### Settings
 
 `settings.json` lives inside `LaunchBox\Plugins\Gamebox Emulator Setup\`.
@@ -167,6 +176,8 @@ Global **Dry run** previews every action without writing files, registry values 
   "PinballWidth": 0,
   "PinballHeight": 0,
   "RunOnStartup": true,
+  "AutoUpdateEnabled": true,
+  "UpdateTemplates": false,
   "AdoptRommRomsPath": true,
   "RomsPath": "",
   "Language": "auto",
@@ -184,6 +195,8 @@ Global **Dry run** previews every action without writing files, registry values 
 | `InputType` | `gamepad` | `gamepad` or `arcade`; invalid values fall back to `gamepad`. |
 | `PinballWidth` / `PinballHeight` | `0` | Visual Pinball resolution; `0` uses the primary screen. |
 | `RunOnStartup` | `true` | Run the full setup once after LaunchBox starts. |
+| `AutoUpdateEnabled` | `true` | Check GitHub Releases for plugin updates when LaunchBox starts. |
+| `UpdateTemplates` | `false` | Default for the update prompt's "also update templates" option; existing templates are preserved unless enabled. |
 | `AdoptRommRomsPath` | `true` | Use the RomM plugin `RomsPath` + `\romm\roms\<system>` when no override is set. |
 | `RomsPath` | `""` | Global ROM base override (the emulator's system folder is appended). |
 | `Language` | `auto` | `auto`, `en` or `pt-BR`. |
@@ -218,11 +231,14 @@ Caches, NAND dumps, `yuzu\keys`, `psvita\sce_pfs-cache`, `telemetry_id`, `window
 EmulatorSetup.CLI.exe list   [--root <installRoot>] [--lang <code>]
 EmulatorSetup.CLI.exe detect [--root <installRoot>] [--lang <code>]
 EmulatorSetup.CLI.exe repair [--root <installRoot>] [--emulator <key>]... [--dry-run] [--restore-template] [--lang <code>]
+EmulatorSetup.CLI.exe --apply-update <updateDir> <pluginDir> <launchBoxExe>
+EmulatorSetup.CLI.exe --reconcile-dry-run <pluginDir> <packageDir> [update-templates]
 ```
 
 - `--root` overrides the LaunchBox install root (otherwise discovered from the current directory or executable location).
 - `repair --dry-run` is strictly read-only: no files, registry values, backups or logs are written.
 - Repeat `--emulator <key>` to apply only those emulators (allowed for present emulators, even if not registered).
+- `--apply-update` is the internal updater command used after the download is staged; `--reconcile-dry-run` only prints the copy/removal plan for a package against a plugin folder.
 
 ### Repository layout
 
@@ -258,6 +274,7 @@ All projects target `net48`; output goes to `build\<Configuration>\`.
 - Existing files are backed up once, with the original content, to `<file>.bak`; registry backups go to `Backups\<emulator>\`.
 - Restore template requires explicit confirmation and still backs up the current file first.
 - Plugin never writes to the RomM LaunchBox Integration `settings.json`.
+- Self-updates never overwrite the plugin's `settings.json`, never delete `Logs`, `Backups`, `Vendor` contents, `Modes\Generated`, `Templates`, `.bak` files or `_backup_*` folders, and ask before restarting LaunchBox.
 
 ### License
 
@@ -279,7 +296,7 @@ GPL-3.0. See [`LICENSE`](LICENSE).
 - **Nunca apaga nada**: arquivos existentes são corrigidos campo a campo ou restaurados sob demanda; nada é removido do disco. O backup da primeira alteração fica em `<arquivo>.bak` (ou `Backups\<emulador>\<arquivo>.bak` para arquivos de registro).
 - **Gravação segura**: cada arquivo é escrito em um temporário na mesma pasta e movido para o destino. A codificação existente (UTF-8 com/sem BOM, UTF-16, ANSI) é preservada.
 - **Templates editáveis**: ficam em `Templates\<emulador>\` na pasta do plugin. "Restaurar template" regera o arquivo a partir do template (mantendo o original como `.bak`).
-- **Interface bilíngue**: inglês e português do Brasil. `Language: "auto"` segue a cultura da interface do Windows (`pt*` → `pt-BR`, caso contrário `en`); `"en"` e `"pt-BR"` também podem ser escolhidos nas configurações.
+- **Interface bilíngue**: inglês e português do Brasil. `Language: "auto"` segue a cultura da interface do Windows (`pt*` → `pt-BR`, caso contrário `en`); `"en"` e `"pt-BR"` também podem ser escolhidos nas configurações, e salvar as configurações aplica o novo idioma na hora (sem reiniciar).
 - **Integração RomM somente leitura**: o plugin lê `RomsPath` do `settings.json` do plugin RomM LaunchBox Integration e nunca grava nesse arquivo.
 - **Ferramentas autocontidas**: `Modes\` traz os XMLs e scripts-base dos modos (os scripts gerados ficam em `Modes\Generated\`, ignorado) e `Vendor\README.md` lista os instaladores/presets esperados em `Vendor\Dependencies`, `Vendor\Portals`, `Vendor\Controllers` e `Vendor\Controllers\X360CE`. Binários em `Vendor\` nunca são commitados nem vão para as releases.
 
@@ -354,6 +371,15 @@ Os antigos scripts auxiliares de `_Config` foram refeitos dentro do plugin. Nada
 
 A **Simulação** global mostra todas as ações sem gravar arquivos, registro ou atalhos. Emuladores sem executável são reportados como *Ausente* e ignorados.
 
+### Atualizações automáticas
+
+O plugin pode se atualizar a partir das releases do GitHub (`phscezario/launchbox-emulator-setup-plugin`):
+
+- Ao iniciar o LaunchBox (independente de `RunOnStartup`, nunca em `-recovery`), com `AutoUpdateEnabled` ativo, verifica a release mais recente e pergunta antes de baixar. **Gamebox: Configurações → Verificar atualizações** faz a mesma verificação manualmente.
+- Após o download, **Atualizar agora** prepara o `EmulatorSetup.CLI.exe` fora da pasta do plugin; o CLI fecha o LaunchBox, substitui os arquivos, remove obsoletos, verifica a versão instalada e reinicia o LaunchBox. **Depois** mantém o download pendente e pergunta novamente na próxima inicialização.
+- As regras de segurança são as mesmas do `Deploy-Plugin.ps1`: `settings.json` nunca é sobrescrito (só é criado se não existir), `Logs`, `Backups`, `Vendor` (exceto `Vendor\README.md`) e `Modes\Generated` nunca são substituídos nem apagados, e pastas de backup (`_backup_*`, `*.bak`) são preservadas.
+- Templates existentes em `Templates\` são preservados por padrão (templates novos do pacote são adicionados). Marque a opção no diálogo ou ative `UpdateTemplates` para sobrescrevê-los; os arquivos anteriores são salvos em `Backups\Update_<timestamp>\Templates`.
+
 ### Configurações
 
 O `settings.json` fica em `LaunchBox\Plugins\Gamebox Emulator Setup\`.
@@ -363,6 +389,8 @@ O `settings.json` fica em `LaunchBox\Plugins\Gamebox Emulator Setup\`.
 | `InputType` | `gamepad` | `gamepad` ou `arcade`; valores inválidos voltam para `gamepad`. |
 | `PinballWidth` / `PinballHeight` | `0` | Resolução do Visual Pinball; `0` usa a tela principal. |
 | `RunOnStartup` | `true` | Executa o setup completo uma vez após iniciar o LaunchBox. |
+| `AutoUpdateEnabled` | `true` | Verifica atualizações do plugin no GitHub Releases ao iniciar o LaunchBox. |
+| `UpdateTemplates` | `false` | Padrão da opção "atualizar também os modelos" no diálogo; modelos existentes são preservados a menos que ativado. |
 | `AdoptRommRomsPath` | `true` | Usa `RomsPath` do plugin RomM + `\romm\roms\<sistema>` quando não há substituição. |
 | `RomsPath` | `""` | Substituição global da raiz base de ROM (a pasta do sistema do emulador é acrescentada). |
 | `Language` | `auto` | `auto`, `en` ou `pt-BR`. |
@@ -397,11 +425,14 @@ O `EmulatorSetup.CLI.exe` usa o mesmo motor e serve para diagnóstico e automaç
 EmulatorSetup.CLI.exe list   [--root <raizInstalacao>] [--lang <codigo>]
 EmulatorSetup.CLI.exe detect [--root <raizInstalacao>] [--lang <codigo>]
 EmulatorSetup.CLI.exe repair [--root <raizInstalacao>] [--emulator <chave>]... [--dry-run] [--restore-template] [--lang <codigo>]
+EmulatorSetup.CLI.exe --apply-update <pastaUpdate> <pastaPlugin> <launchBoxExe>
+EmulatorSetup.CLI.exe --reconcile-dry-run <pastaPlugin> <pastaPacote> [update-templates]
 ```
 
 - `--root` informa a raiz do LaunchBox (senão é descoberta pelo diretório atual ou pelo local do executável).
 - `repair --dry-run` é estritamente somente leitura: não grava arquivos, registro, backups nem logs.
 - Repita `--emulator <chave>` para aplicar somente esses emuladores (permitido para emuladores presentes, mesmo não cadastrados).
+- `--apply-update` é o comando interno usado depois que o download é preparado; `--reconcile-dry-run` só imprime o plano de cópia/remoção de um pacote contra uma pasta do plugin.
 
 ### Estrutura do repositório
 
@@ -437,6 +468,7 @@ Todos os projetos usam `net48`; a saída vai para `build\<Configuração>\`.
 - Arquivos existentes são copiados uma única vez, com o conteúdo original, para `<arquivo>.bak`; backups de registro vão para `Backups\<emulador>\`.
 - Restaurar template exige confirmação explícita e ainda faz backup do arquivo atual antes.
 - O plugin nunca grava no `settings.json` do RomM LaunchBox Integration.
+- Atualizações automáticas nunca sobrescrevem o `settings.json` do plugin, nunca apagam `Logs`, `Backups`, conteúdo de `Vendor`, `Modes\Generated`, `Templates`, arquivos `.bak` nem pastas `_backup_*`, e perguntam antes de reiniciar o LaunchBox.
 
 ### Licença
 

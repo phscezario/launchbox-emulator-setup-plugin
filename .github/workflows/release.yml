@@ -45,6 +45,11 @@ jobs:
           echo "VERSION=$version" >> $env:GITHUB_OUTPUT
           echo "BUILD_VERSION=$($version.TrimStart('v'))" >> $env:GITHUB_OUTPUT
 
+      - name: Stamp VERSION file
+        shell: powershell
+        run: |
+          Set-Content -Path VERSION -Value '${{ steps.vars.outputs.BUILD_VERSION }}' -NoNewline
+
       - name: Build
         run: dotnet build LaunchBoxEmulatorSetup.slnx -c Release --no-restore /p:GitVersion=${{ steps.vars.outputs.BUILD_VERSION }}
 

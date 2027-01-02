@@ -35,6 +35,8 @@ namespace EmulatorSetup.Core.Models
         public int PinballWidth { get; set; }
         public int PinballHeight { get; set; }
         public bool RunOnStartup { get; set; } = true;
+        public bool AutoUpdateEnabled { get; set; } = true;
+        public bool UpdateTemplates { get; set; }
         public bool AdoptRommRomsPath { get; set; } = true;
         public string RomsPath { get; set; } = string.Empty;
         public string Language { get; set; } = "auto";
@@ -106,6 +108,8 @@ namespace EmulatorSetup.Core.Models
                 PinballWidth = PinballWidth,
                 PinballHeight = PinballHeight,
                 RunOnStartup = RunOnStartup,
+                AutoUpdateEnabled = AutoUpdateEnabled,
+                UpdateTemplates = UpdateTemplates,
                 AdoptRommRomsPath = AdoptRommRomsPath,
                 RomsPath = RomsPath,
                 Language = Language,

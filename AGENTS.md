@@ -22,8 +22,8 @@ installation/ROM paths in place. It never deletes files or user settings.
 | `EmulatorSetup.Core` | Engine, catalog, template patching, path resolution, registry, reporting, locales, tools services (`Tools\`) |
 | `EmulatorSetup.UI` | WinForms forms (configure, emulator list, detail, log viewer, tools) |
 | `EmulatorSetup.Plugin` | `ISystemEventsPlugin` entry point, Tools menu items, startup run |
-| `EmulatorSetup.CLI` | `list`, `detect`, `repair` commands |
-| `EmulatorSetup.Tests` | xUnit tests (113 passing) |
+| `EmulatorSetup.CLI` | `list`, `detect`, `repair` commands + `--apply-update` / `--reconcile-dry-run` used by the self-updater |
+| `EmulatorSetup.Tests` | xUnit tests (155 passing) |
 
 ## Build and test
 
@@ -129,14 +129,66 @@ already provides it, matching the RomM plugin's deployment.
   to their content bottom and ListView columns are measured/fitted at runtime
   (`UiKit.FitListColumns`, `EmulatorsListForm.ResizeColumns`) because ListView
   column widths are not DPI-scaled.
-- Startup run is controlled by `RunOnStartup` and skipped for `-recovery`.
+- Startup run is controlled by `RunOnStartup` and skipped for `-recovery`;
+  the self-update check runs before it and regardless of `RunOnStartup`
+  (skipped for `-recovery`, controlled by `AutoUpdateEnabled`).
 - All UI strings come from `EmulatorSetup.Core\Locales\{en,pt-BR}.json`;
-  keep both files in parity.
+  keep both files in parity (see `docs\localization.md`). Saving settings
+  re-initializes `LocaleManager` and refreshes the open Settings form live.
 - `settings.json` keys: `InputType`, `PinballWidth`, `PinballHeight`,
-  `RunOnStartup`, `AdoptRommRomsPath`, `RomsPath`, `Language`, `Emulators`.
+  `RunOnStartup`, `AutoUpdateEnabled`, `UpdateTemplates`, `AdoptRommRomsPath`,
+  `RomsPath`, `Language`, `Emulators`.
 
-## Current state (2026-12-25)
+## Self-update
 
+Mirrors the RomM plugin updater:
+
+- `EmulatorSetup.Core\Updates\`: `UpdateConstants`, `GitHubRelease` (tag parse,
+  `.zip` asset selection; note the repo name contains "setup", so only
+  "symbols" is filtered out), `UpdateCheckResult`/`UpdateVersions` (all
+  comparisons normalized to `Major.Minor.Build`), `GitHubUpdateService`
+  (`releases/latest`, download with progress, staging in
+  `%TEMP%\EmulatorSetup_Update`: `pending.zip`, `update.pending`,
+  `pending.version`, `pending.templates`, `update.failed`), `UpdateInstaller`
+  (stages CLI + config + Core + Newtonsoft in `update\bin`, consumes flag,
+  starts `--apply-update <updateDir> <pluginDir> <launchBoxExe>`,
+  `Environment.Exit(0)`), `UpdateReconcile` (pure copy/obsolete rules) and
+  `PluginUpdateOrchestrator` (startup pending handling, startup check, manual
+  check; UI through `IUpdatePrompts`).
+- Safety rules in `UpdateReconcile`: `settings.json` never overwritten (seeded
+  only when missing); `Logs`, `Backups`, `Vendor` (except `Vendor\README.md`),
+  `Modes\Generated` never replaced/deleted; `Templates` never deleted and
+  existing templates preserved unless `UpdateTemplates`/the prompt option is
+  chosen (then backed up under `Backups\Update_<timestamp>\Templates`);
+  `.bak` files and `_backup_*` folders preserved; obsolete files computed
+  case-insensitively and separator-agnostically.
+- `EmulatorSetup.UI\Updates\`: `WinFormsUpdatePrompts`, `UpdateConfirmForm`
+  (optional "also update templates" checkbox), `UpdateProgressForm`.
+  `ConfigureEmulatorsForm` has `AutoUpdateEnabled`/`UpdateTemplates` checkboxes
+  and **Check for updates** (manual check). Plugin `OnEventRaised` is
+  `async void`: after locale and `-recovery` guard it runs pending handling and
+  (when `AutoUpdateEnabled` and no pending) startup check before the
+  `RunOnStartup` gate; `Applying` returns immediately.
+- `EmulatorSetup.CLI`: `UpdateApplier` + `UpdateStatusForm` implement
+  `--apply-update` (mutex `Global\EmulatorSetup_Update`, extract, kill/wait
+  LaunchBox, copy with retries using `UpdateReconcile.DecideCopy`, reconcile,
+  verify `EmulatorSetup.Core.dll` version, restart LaunchBox, clean staging;
+  failures write `update.failed` and restart LaunchBox) and
+  `--reconcile-dry-run`.
+- Version stamping: `Directory.Build.props` keeps a `/p:GitVersion` from the
+  command line (release builds) and uses `VERSION` only as fallback;
+  `release.yml` also stamps `VERSION` from the tag before building. `VERSION`
+  tracks the latest release (currently `0.1.0`). Release ZIPs contain
+  `settings.json`, which the updater never overwrites.
+
+## Current state (2027-01-02)
+
+- Branch `fix/autoupdate` (from merged `master` = PR #2 / tag `v0.1.0`) adds
+  the self-update flow described above, fixes release version stamping
+  (previously v0.1.0 shipped Core 0.0.1 because `VERSION` overrode
+  `/p:GitVersion`), bumps `VERSION` to `0.1.0` and adds update tests
+  (155 total). Old branches `feat/pinball-setup-and-template-restore` and
+  `release/romm-paths` were merged upstream and deleted locally.
 - Visual Pinball now manages `VPinballX.ini` (`[Player] PlayfieldWidth`/
   `PlayfieldHeight` decimal tokens + `[Plugin.PinMAME] PinMAMEPath`; portable
   ini next to the exe when present, else `%APPDATA%\VPinballX\VPinballX.ini`),
@@ -160,7 +212,7 @@ already provides it, matching the RomM plugin's deployment.
   (en/pt-BR locale keys in parity); all forms now scale with DPI and fit
   columns/content without clipping (verified at 144 DPI / 150% with screenshots).
 - Release build: 0 warnings / 0 errors.
-- Tests: 113/113 passing.
+- Tests: 155/155 passing.
 - Plugin deployed to the live LaunchBox install with default `settings.json`;
   30 legacy support files copied into `Vendor` (Dependencies, Portals,
   Controllers + X360CE Settings) via `Deploy-Plugin.ps1 -MigrateLegacyConfig`.
