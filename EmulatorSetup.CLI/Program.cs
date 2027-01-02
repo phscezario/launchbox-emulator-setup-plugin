@@ -51,6 +51,33 @@ namespace EmulatorSetup.CLI
 
         private static int Run(string[] args)
         {
+            if (args.Length > 0)
+            {
+                var first = args[0] ?? string.Empty;
+                if (string.Equals(first, EmulatorSetup.Core.Updates.UpdateConstants.ApplyUpdateSwitch, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (args.Length < 4)
+                    {
+                        Console.Error.WriteLine("Usage: EmulatorSetup.CLI --apply-update <updateDir> <pluginDir> <launchBoxExe>");
+                        return 2;
+                    }
+
+                    return UpdateApplier.ApplyPluginUpdate(args[1], args[2], args[3]);
+                }
+
+                if (string.Equals(first, EmulatorSetup.Core.Updates.UpdateConstants.ReconcileDryRunSwitch, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (args.Length < 3)
+                    {
+                        Console.Error.WriteLine("Usage: EmulatorSetup.CLI --reconcile-dry-run <pluginDir> <packageDir> [update-templates]");
+                        return 2;
+                    }
+
+                    var includeTemplates = args.Length > 3 && string.Equals(args[3], "update-templates", StringComparison.OrdinalIgnoreCase);
+                    return UpdateApplier.ReconcileDryRun(args[1], args[2], includeTemplates);
+                }
+            }
+
             var command = "help";
             string rootArgument = null;
             string languageArgument = null;

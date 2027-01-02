@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using EmulatorSetup.Core.Engine;
+using EmulatorSetup.Core.Logging;
 using EmulatorSetup.Core.Reporting;
 using EmulatorSetup.Core.Locale;
 using EmulatorSetup.Core.Models;
@@ -12,6 +13,8 @@ using EmulatorSetup.Core.Paths;
 using EmulatorSetup.Core.Rendering;
 using EmulatorSetup.Core.Resolution;
 using EmulatorSetup.Core.Storage;
+using EmulatorSetup.Core.Updates;
+using EmulatorSetup.UI.Updates;
 
 namespace EmulatorSetup.UI
 {
@@ -30,9 +33,12 @@ namespace EmulatorSetup.UI
         private NumericUpDown _pinballHeight;
         private Label _pinballHint;
         private CheckBox _runOnStartup;
+        private CheckBox _autoUpdate;
+        private CheckBox _updateTemplates;
         private CheckBox _adoptRomm;
         private TextBox _romsPath;
         private ComboBox _languageCombo;
+        private Button _checkUpdatesButton;
         private Label _statusLabel;
         private TextBox _reportBox;
 
@@ -107,11 +113,11 @@ namespace EmulatorSetup.UI
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 2,
-                RowCount = 10
+                RowCount = 12
             };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            for (var i = 0; i < 10; i++)
+            for (var i = 0; i < 12; i++)
             {
                 grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             }
@@ -167,6 +173,26 @@ namespace EmulatorSetup.UI
             };
             grid.Controls.Add(_runOnStartup, 0, row);
             grid.SetColumnSpan(_runOnStartup, 2);
+            row++;
+
+            _autoUpdate = new CheckBox
+            {
+                Text = LocaleManager.Get("settings.auto_update"),
+                AutoSize = true,
+                Margin = new Padding(3, 4, 3, 4)
+            };
+            grid.Controls.Add(_autoUpdate, 0, row);
+            grid.SetColumnSpan(_autoUpdate, 2);
+            row++;
+
+            _updateTemplates = new CheckBox
+            {
+                Text = LocaleManager.Get("settings.update_templates"),
+                AutoSize = true,
+                Margin = new Padding(3, 4, 3, 4)
+            };
+            grid.Controls.Add(_updateTemplates, 0, row);
+            grid.SetColumnSpan(_updateTemplates, 2);
             row++;
 
             _adoptRomm = new CheckBox
@@ -257,6 +283,8 @@ namespace EmulatorSetup.UI
             actions.Controls.Add(UiKit.Button(LocaleManager.Get("configure.dry_run"), OnDryRun));
             actions.Controls.Add(UiKit.Button(LocaleManager.Get("configure.run_setup"), OnRunSetup));
             actions.Controls.Add(UiKit.Button(LocaleManager.Get("configure.view_log"), OnViewLog));
+            _checkUpdatesButton = UiKit.Button(LocaleManager.Get("configure.check_updates"), OnCheckForUpdates);
+            actions.Controls.Add(_checkUpdatesButton);
             actions.Controls.Add(UiKit.Button(LocaleManager.Get("log.close"), (s, e) => Close()));
             root.Controls.Add(actions, 0, 2);
 
@@ -282,6 +310,8 @@ namespace EmulatorSetup.UI
             _pinballWidth.Value = ClampNumeric(_settings.PinballWidth, _pinballWidth);
             _pinballHeight.Value = ClampNumeric(_settings.PinballHeight, _pinballHeight);
             _runOnStartup.Checked = _settings.RunOnStartup;
+            _autoUpdate.Checked = _settings.AutoUpdateEnabled;
+            _updateTemplates.Checked = _settings.UpdateTemplates;
             _adoptRomm.Checked = _settings.AdoptRommRomsPath;
             _romsPath.Text = _settings.RomsPath ?? string.Empty;
 
@@ -348,6 +378,8 @@ namespace EmulatorSetup.UI
             settings.PinballWidth = (int)_pinballWidth.Value;
             settings.PinballHeight = (int)_pinballHeight.Value;
             settings.RunOnStartup = _runOnStartup.Checked;
+            settings.AutoUpdateEnabled = _autoUpdate.Checked;
+            settings.UpdateTemplates = _updateTemplates.Checked;
             settings.AdoptRommRomsPath = _adoptRomm.Checked;
             settings.RomsPath = (_romsPath.Text ?? string.Empty).Trim();
             var language = _languageCombo.SelectedItem as LanguageOption;
@@ -454,6 +486,46 @@ namespace EmulatorSetup.UI
             using (var form = new LogViewerForm(_paths))
             {
                 form.ShowDialog(this);
+            }
+        }
+
+        private async void OnCheckForUpdates(object sender, EventArgs e)
+        {
+            if (_checkUpdatesButton != null)
+            {
+                _checkUpdatesButton.Enabled = false;
+            }
+
+            try
+            {
+                // Use the current checkbox values as the default for the prompt
+                // without saving settings behind the user's back.
+                var current = BuildSettingsFromControls();
+                var orchestrator = new PluginUpdateOrchestrator(
+                    new WinFormsUpdatePrompts(),
+                    getDefaultUpdateTemplates: () => current.UpdateTemplates,
+                    log: message =>
+                    {
+                        try
+                        {
+                            new SetupLog(_paths.LogsDir).Info("[update] " + message);
+                        }
+                        catch
+                        {
+                        }
+                    });
+                await orchestrator.RunManualCheckAsync();
+            }
+            catch (Exception ex)
+            {
+                UiKit.ShowError(this, ex, Text);
+            }
+            finally
+            {
+                if (_checkUpdatesButton != null)
+                {
+                    _checkUpdatesButton.Enabled = true;
+                }
             }
         }
 

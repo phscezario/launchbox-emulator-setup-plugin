@@ -3,6 +3,8 @@
   "PinballWidth": 0,
   "PinballHeight": 0,
   "RunOnStartup": true,
+  "AutoUpdateEnabled": true,
+  "UpdateTemplates": false,
   "AdoptRommRomsPath": true,
   "RomsPath": "",
   "Language": "auto",

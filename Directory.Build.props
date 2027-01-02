@@ -13,7 +13,9 @@
       <Output TaskParameter="Lines" ItemName="VersionLines" />
     </ReadLinesFromFile>
     <PropertyGroup>
-      <GitVersion Condition="'@(VersionLines)' != ''">@(VersionLines)</GitVersion>
+      <!-- A version passed from the command line (/p:GitVersion=...) wins so
+           release builds stamp the tag version; VERSION is only the fallback. -->
+      <GitVersion Condition="'$(GitVersion)' == '' And '@(VersionLines)' != ''">@(VersionLines)</GitVersion>
       <GitVersion Condition="'$(GitVersion)' == ''">0.0.1</GitVersion>
     </PropertyGroup>
     <ItemGroup>

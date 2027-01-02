@@ -116,6 +116,8 @@ namespace EmulatorSetup.Tests
             Assert.Equal(0, settings.PinballWidth);
             Assert.Equal(0, settings.PinballHeight);
             Assert.True(settings.RunOnStartup);
+            Assert.True(settings.AutoUpdateEnabled);
+            Assert.False(settings.UpdateTemplates);
             Assert.True(settings.AdoptRommRomsPath);
             Assert.Equal(string.Empty, settings.RomsPath);
             Assert.Equal("auto", settings.Language);
@@ -164,6 +166,29 @@ namespace EmulatorSetup.Tests
                 Assert.Equal(@"D:\RomRoot", loaded.RomsPath);
                 Assert.Equal(@"D:\Yuzu", loaded.GetOverride("YUZU").RomsPath);
                 Assert.Null(loaded.GetOverride("visualpinball"));
+            }
+        }
+
+        [Fact]
+        public void Update_settings_roundtrip_and_clone()
+        {
+            using (var box = new TempLaunchBox())
+            {
+                var settings = new PluginSettings
+                {
+                    AutoUpdateEnabled = false,
+                    UpdateTemplates = true
+                };
+
+                SettingsStore.Save(box.Paths, settings);
+
+                var loaded = SettingsStore.Load(box.Paths);
+                Assert.False(loaded.AutoUpdateEnabled);
+                Assert.True(loaded.UpdateTemplates);
+
+                var clone = loaded.Clone();
+                Assert.False(clone.AutoUpdateEnabled);
+                Assert.True(clone.UpdateTemplates);
             }
         }
 
